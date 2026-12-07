@@ -1,3 +1,4 @@
+#if os(macOS)
 import Darwin
 import Foundation
 import StaffelCore
@@ -5,28 +6,9 @@ import Virtualization
 
 /// Serial transport and lifecycle of the local Alpine guest.
 final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
-    struct Reply: Decodable {
-        let id: UUID?
-        let ready: Bool?
-        let cwd: String?
-        let output: String?
-        let failed: Bool?
-        let files: [String: String]?
-        let checks: Set<String>?
-        let accepted: Bool?
-        let error: String?
-    }
-
-    private struct Request: Encodable {
-        let id: UUID
-        let command: String
-        let cwd: String
-        let seed: [String: String]?
-        let episode: Int
-        let step: String?
-        let answer: String?
-        let desktop: String?
-    }
+    typealias Reply = GuestReply
+    typealias TerminalSize = GuestTerminalSize
+    private typealias Request = GuestRequest
 
     private let directory: URL
     private let episode: Int
@@ -41,6 +23,7 @@ final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
     private var ready = false
     private var bootFailure: String?
     private let writer = DispatchQueue(label: "StaffelZwei.LinuxGuest.input")
+    var onTerminalEvent: ((Reply) -> Void)?
 
     private var disk: URL { directory.appendingPathComponent("linux-arm64.raw") }
     var displayMachine: VZVirtualMachine? { machine }
@@ -83,6 +66,35 @@ final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
 
     func desktop(_ action: String, cwd: String) async throws -> Reply {
         try await exchange(command: "", cwd: cwd, seed: nil, desktop: action)
+    }
+
+    func openTerminal(cwd: String, size: TerminalSize, maintenance: Bool) async throws {
+        _ = try await exchange(command: "", cwd: cwd, seed: nil,
+                               terminal: maintenance ? "maintenance" : "start", terminalSize: size)
+    }
+
+    func sendTerminal(_ bytes: Data) {
+        // A large paste must still fit within the guest's per-message limit.
+        let chunkSize = 16 * 1024
+        for start in stride(from: bytes.startIndex, to: bytes.endIndex, by: chunkSize) {
+            let end = min(start + chunkSize, bytes.endIndex)
+            sendTerminalEvent("input", bytes: bytes[start..<end])
+        }
+    }
+
+    func resizeTerminal(_ size: TerminalSize) {
+        sendTerminalEvent("resize", size: size)
+    }
+
+    private func sendTerminalEvent(_ action: String, bytes: Data? = nil, size: TerminalSize? = nil) {
+        guard ready, let handle = input?.fileHandleForWriting,
+              var payload = try? JSONEncoder().encode(
+                Request(id: UUID(), command: "", cwd: "", seed: nil, episode: episode, step: nil,
+                        answer: nil, desktop: nil, terminal: action, terminalBytes: bytes, terminalSize: size)
+              ) else { return }
+        payload.append(0x0A)
+        let data = payload
+        writer.async { try? handle.write(contentsOf: data) }
     }
 
     func stop() async throws {
@@ -183,13 +195,15 @@ final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
     }
 
     private func exchange(command: String, cwd: String, seed: [String: String]?,
-                          step: String? = nil, answer: String? = nil, desktop: String? = nil) async throws -> Reply {
+                          step: String? = nil, answer: String? = nil, desktop: String? = nil,
+                          terminal: String? = nil, terminalSize: TerminalSize? = nil) async throws -> Reply {
         guard pending == nil, let handle = input?.fileHandleForWriting else {
             throw GuestError("Das Linux-Terminal ist belegt.")
         }
         let id = UUID()
         var encoded = try JSONEncoder().encode(Request(id: id, command: command, cwd: cwd, seed: seed,
-                                                       episode: episode, step: step, answer: answer, desktop: desktop))
+                                                       episode: episode, step: step, answer: answer, desktop: desktop,
+                                                       terminal: terminal, terminalBytes: nil, terminalSize: terminalSize))
         encoded.append(0x0A)
         let data = encoded
         return try await withCheckedThrowingContinuation { continuation in
@@ -229,6 +243,8 @@ final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
             }
             if reply.ready == true {
                 ready = true
+            } else if reply.terminalOutput != nil || reply.terminalClosed == true {
+                onTerminalEvent?(reply)
             } else if let pending, reply.id == pending.0 {
                 if let error = reply.error {
                     finish(.failure(GuestError(error)))
@@ -259,6 +275,7 @@ final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
         buffer.removeAll()
         bootLog = ""
         ready = false
+        onTerminalEvent = nil
         bootFailure = nil
         finish(.failure(GuestError("Die Linux-VM wurde beendet.")))
     }
@@ -279,3 +296,4 @@ private struct GuestError: LocalizedError {
 
     init(_ message: String) { errorDescription = message }
 }
+#endif

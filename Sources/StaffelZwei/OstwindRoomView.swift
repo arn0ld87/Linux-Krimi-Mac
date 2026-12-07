@@ -1,83 +1,215 @@
-import AppKit
 import RealityKit
 import SwiftUI
+import StaffelCore
 
-/// The evidence racks are modeled as geometry on macOS. Original portraits stay in the briefing.
-struct OstwindRoomView: View {
-    let episodeID: Int
-    let solved: Bool
+/// The server room is the hub of a case: every rack leads to one page.
+struct ZentraleView: View {
+    @Bindable var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var rotation = 12.0
+    @State private var dragStart: Double?
+    @State private var sway = 0.0
     @State private var showingPhoto = false
 
-    private var title: String {
-        switch episodeID {
-        case 1: "Rack · Fernwartung"
-        case 2: "Rack · Lagerabgleich"
-        case 4: "Rack · Freigabe und Vorlage"
-        case 5: "Rack · Lokaler Ausgang"
-        case 6: "Rack · Zeitquellen"
-        case 7: "Rack · Übergabe"
-        default: "Anmeldelog und Spiegel"
-        }
+    private struct Station: Identifiable {
+        let page: AppPage
+        let title: String
+        let symbol: String
+        /// Centre of the tappable volume and its size.
+        let position: SIMD3<Float>
+        let size: SIMD3<Float>
+        var id: String { page.rawValue }
+    }
+
+    private var stations: [Station] {
+        [
+            Station(page: .briefing, title: "Einsatz", symbol: "doc.text.magnifyingglass",
+                    position: [-1.24, 1.13, -0.65], size: [1.05, 2.3, 1.0]),
+            Station(page: .terminal, title: "Terminal", symbol: "terminal",
+                    position: [0, 1.13, -0.36], size: [1.05, 2.3, 1.0]),
+            Station(page: .aktenwand, title: "Akten", symbol: "rectangle.stack",
+                    position: [1.24, 1.13, -0.65], size: [1.05, 2.3, 1.0]),
+            Station(page: .vorwurf, title: model.episode.id == 7 ? "Übergabe" : "Vorwurf", symbol: "flag",
+                    position: [2.05, 0.55, 0.95], size: [0.7, 1.1, 0.6]),
+        ]
+    }
+
+    private var roomKey: String {
+        "\(model.episode.id)-\(model.state.solved)-\(model.state.completedTracks)"
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            HStack {
-                Text(title).font(.title2.bold())
+        VStack(alignment: .leading, spacing: Space.md) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("Zentrale").font(.title2.bold())
+                    Text("Fall \(model.episode.id) · \(model.episode.caseTitle)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Schließen") { dismiss() }.keyboardShortcut(.cancelAction)
             }
+            // Read here so the view updates the scene when they change.
+            let angle = rotation + (dragStart == nil ? sway : 0)
+            let key = roomKey
+            // An upright phone shows a narrow slice: step back so the desk stays in view.
+            let distance: Float = horizontalSizeClass == .compact && verticalSizeClass != .compact ? 8.0 : 6.0
             RealityView { content in
                 content.camera = .virtual
-                content.add(makeRoom())
                 let camera = PerspectiveCamera()
                 camera.name = "StaffelZwei-Kamera"
                 content.add(camera)
-                orient(camera)
+                orient(camera, angle, distance)
             } update: { content in
+                if content.entities.first(where: { $0.name == key }) == nil {
+                    content.entities.filter { $0.name != "StaffelZwei-Kamera" }.forEach { content.remove($0) }
+                    content.add(makeHub())
+                }
                 if let camera = content.entities.first(where: { $0.name == "StaffelZwei-Kamera" }) {
-                    orient(camera)
+                    orient(camera, angle, distance)
                 }
             }
-            .frame(height: 400)
+            .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
+                var entity: Entity? = value.entity
+                while let current = entity {
+                    if let station = stations.first(where: { "ziel-" + $0.id == current.name }) {
+                        open(station.page)
+                        return
+                    }
+                    entity = current.parent
+                }
+            })
+            .simultaneousGesture(DragGesture(minimumDistance: 8).onChanged { value in
+                let start = dragStart ?? rotation
+                dragStart = start
+                rotation = min(55, max(-55, start - value.translation.width * 0.25))
+            }.onEnded { _ in dragStart = nil })
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(red: 0.035, green: 0.070, blue: 0.10))
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .accessibilityLabel(title + ", räumliche Ansicht")
+            .accessibilityLabel("Serverraum. Die Racks führen zu Einsatz, Terminal, Akten und \(stations[3].title).")
+            .accessibilityHint("Die Ziele stehen darunter als Tasten.")
 
-            HStack(spacing: Space.lg) {
-                Slider(value: $rotation, in: -55...55) { Text("Blickwinkel") }
-                Button("Zentrieren") { rotation = 12 }
-                if episodeID == 2 {
+            AdaptiveRow {
+                ForEach(stations) { station in
+                    Button {
+                        open(station.page)
+                    } label: {
+                        Label(station.title, systemImage: station.symbol)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                if model.episode.id == 2 {
                     Button("Wartungsfoto") { showingPhoto = true }
                 }
             }
+            ProgressSummaryView(
+                completedTracks: model.state.completedTracks,
+                trackCount: model.episode.tracks.count,
+                evidenceCount: model.state.evidences.count,
+                validatedCount: model.state.evidences.filter(\.validated).count,
+                repaired: model.state.repaired,
+                solved: model.state.solved,
+                layout: .vertical, caseID: model.episode.id
+            )
         }
-        .padding(Space.xl)
-        .frame(width: 780)
+        .padding(Space.lg)
+        .background(Color(red: 0.05, green: 0.07, blue: 0.09).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .tint(Palette.copper)
         .sheet(isPresented: $showingPhoto) { MaintenancePhotoView() }
+        .onAppear { GameSound.shared.setAmbience(true) }
+        .onDisappear { GameSound.shared.setAmbience(false) }
+        .task {
+            guard !reduceMotion else { return }
+            let start = ContinuousClock.now
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(33))
+                let elapsed = ContinuousClock.now - start
+                sway = sin(Double(elapsed.components.seconds) * 0.35
+                           + Double(elapsed.components.attoseconds) * 0.35e-18) * 2.5
+            }
+        }
     }
 
-    private func orient(_ camera: Entity) {
-        let angle = Float(rotation * .pi / 180)
-        let position = SIMD3<Float>(sin(angle) * 5.2, 2.25, cos(angle) * 5.2)
-        camera.look(at: [0, 1.12, 0], from: position, relativeTo: nil)
+    private func open(_ page: AppPage) {
+        GameSound.shared.play(.tap)
+        model.page = page
+        dismiss()
     }
 
-    private func makeRoom() -> Entity {
+    private func orient(_ camera: Entity, _ degrees: Double, _ distance: Float) {
+        let angle = Float(degrees * .pi / 180)
+        let position = SIMD3<Float>(sin(angle) * distance, 2.35, cos(angle) * distance)
+        camera.look(at: [0.4, 1.0, 0], from: position, relativeTo: nil)
+    }
+
+    /// The room plus what makes it a hub: tap volumes, signs, and lamps for the case's progress.
+    private func makeHub() -> Entity {
         let root = Entity()
-        let dark = NSColor(srgbRed: 0.10, green: 0.16, blue: 0.22, alpha: 1)
-        let steel = NSColor(srgbRed: 0.26, green: 0.34, blue: 0.40, alpha: 1)
-        let amber = NSColor(srgbRed: 1.0, green: 0.59, blue: 0.20, alpha: 1)
-        let turquoise = NSColor(srgbRed: 0.22, green: 0.88, blue: 0.81, alpha: 1)
-        let violet = NSColor(srgbRed: 0.59, green: 0.50, blue: 1, alpha: 1)
-        let green = NSColor(srgbRed: 0.33, green: 0.95, blue: 0.55, alpha: 1)
-        let accent: NSColor
+        root.name = roomKey
+        root.addChild(OstwindRoom.make(episodeID: model.episode.id, solved: model.state.solved))
+
+        let steel = PlatformColor(srgbRed: 0.26, green: 0.34, blue: 0.40, alpha: 1)
+        let copper = PlatformColor(srgbRed: 0.85, green: 0.45, blue: 0.22, alpha: 1)
+        let green = PlatformColor(srgbRed: 0.33, green: 0.95, blue: 0.55, alpha: 1)
+        // The desk where the case is closed.
+        root.addChild(OstwindRoom.box([0.62, 0.95, 0.5], at: [2.05, 0.48, 0.95], color: steel))
+        root.addChild(OstwindRoom.box([0.5, 0.03, 0.34], at: [2.05, 0.97, 0.97],
+                                      color: model.state.solved ? green : copper, lit: false))
+
+        for station in stations {
+            let target = Entity()
+            target.name = "ziel-" + station.id
+            target.position = station.position
+            target.components.set(InputTargetComponent())
+            target.components.set(CollisionComponent(shapes: [.generateBox(size: station.size)]))
+            root.addChild(target)
+
+            let sign = Entity()
+            sign.position = [station.position.x, station.position.y + station.size.y / 2 + 0.22, station.position.z + 0.3]
+            sign.components.set(BillboardComponent())
+            let mesh = MeshResource.generateText(station.title, extrusionDepth: 0.004,
+                                                 font: .systemFont(ofSize: 0.17, weight: .semibold))
+            let text = ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: .white)])
+            let bounds = mesh.bounds
+            text.position = [-(bounds.min.x + bounds.max.x) / 2, 0, 0]
+            sign.addChild(text)
+            root.addChild(sign)
+        }
+
+        // One lamp per track on the terminal rack: lit once the track is done.
+        let trackCount = model.episode.tracks.count
+        for index in 0..<trackCount {
+            let x = (Float(index) - Float(trackCount - 1) / 2) * 0.16
+            let done = index < model.state.completedTracks
+            root.addChild(OstwindRoom.box([0.11, 0.11, 0.03], at: [x, 2.12, 0.10],
+                                          color: done ? green : steel, lit: false))
+        }
+        return root
+    }
+}
+
+/// Geometry of the Ostwind server room; the evidence racks follow the episode.
+enum OstwindRoom {
+    static func make(episodeID: Int, solved: Bool) -> Entity {
+        let root = Entity()
+        let dark = PlatformColor(srgbRed: 0.10, green: 0.16, blue: 0.22, alpha: 1)
+        let steel = PlatformColor(srgbRed: 0.26, green: 0.34, blue: 0.40, alpha: 1)
+        let amber = PlatformColor(srgbRed: 1.0, green: 0.59, blue: 0.20, alpha: 1)
+        let turquoise = PlatformColor(srgbRed: 0.22, green: 0.88, blue: 0.81, alpha: 1)
+        let violet = PlatformColor(srgbRed: 0.59, green: 0.50, blue: 1, alpha: 1)
+        let green = PlatformColor(srgbRed: 0.33, green: 0.95, blue: 0.55, alpha: 1)
+        let accent: PlatformColor
         switch episodeID {
         case 1, 4: accent = amber
         case 2, 6: accent = turquoise
         case 7: accent = solved ? green : amber
+        case _ where solved: accent = green
         default: accent = violet
         }
 
@@ -108,7 +240,7 @@ struct OstwindRoomView: View {
         }
 
         if episodeID == 2 || episodeID == 4 {
-            let paper = NSColor(srgbRed: 0.90, green: 0.83, blue: 0.50, alpha: 1)
+            let paper = PlatformColor(srgbRed: 0.90, green: 0.83, blue: 0.50, alpha: 1)
             root.addChild(box([0.37, 0.29, 0.023], at: [0.35, 1.57, 0.24], color: paper, lit: false))
             for line in 0..<3 {
                 root.addChild(box([0.25, 0.013, 0.015], at: [0.35, 1.62 - Float(line) * 0.05, 0.26],
@@ -148,7 +280,7 @@ struct OstwindRoomView: View {
         return root
     }
 
-    private func box(_ size: SIMD3<Float>, at position: SIMD3<Float>, color: NSColor, lit: Bool = true) -> ModelEntity {
+    static func box(_ size: SIMD3<Float>, at position: SIMD3<Float>, color: PlatformColor, lit: Bool = true) -> ModelEntity {
         let mesh = MeshResource.generateBox(size: size)
         let material: any RealityKit.Material = lit
             ? SimpleMaterial(color: color, roughness: 0.56, isMetallic: true)

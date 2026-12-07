@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 import Virtualization
 import StaffelCore
@@ -70,3 +71,4 @@ private struct LinuxMachineDisplay: NSViewRepresentable {
         view.virtualMachine = machine
     }
 }
+#endif

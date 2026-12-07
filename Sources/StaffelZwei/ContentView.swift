@@ -1,9 +1,12 @@
 import AVKit
 import SwiftUI
 import StaffelCore
-/// Hauptfenster: NavigationSplitView mit Fall/Spuren links, Inhalt rechts.
+#if os(macOS)
+/// Hauptfenster mit Navigation links und Einsatzrahmen rechts.
 public struct ContentView: View {
     @Bindable var model: AppModel
+    @State private var showsMissionOutline = true
+
     public init(model: AppModel) {
         self.model = model
     }
@@ -16,7 +19,36 @@ public struct ContentView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .background(Palette.paper.opacity(0.35))
+        .inspector(isPresented: missionOutlinePresented) {
+            MissionOutlineView(model: model)
+                .id(model.episode.id)
+                .inspectorColumnWidth(min: 272, ideal: 336, max: 480)
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if model.page != .briefing {
+                    Button {
+                        showsMissionOutline.toggle()
+                    } label: {
+                        Label(outlineToggleTitle, systemImage: "sidebar.trailing")
+                    }
+                    .help(outlineToggleTitle)
+                }
+            }
+        }
     }
+
+    private var missionOutlinePresented: Binding<Bool> {
+        Binding(
+            get: { model.page != .briefing && showsMissionOutline },
+            set: { if model.page != .briefing { showsMissionOutline = $0 } }
+        )
+    }
+
+    private var outlineToggleTitle: String {
+        showsMissionOutline ? "Einsatzrahmen rechts ausblenden" : "Einsatzrahmen rechts einblenden"
+    }
+
     // MARK: Sidebar
     private var sidebar: some View {
         List(selection: Binding(
@@ -55,12 +87,12 @@ public struct ContentView: View {
                                     .foregroundStyle(.secondary)
                             }
                         } icon: {
-                            Image(systemName: !model.isUnlocked(episode) ? "lock" :
+                            Image(systemName: !episode.playable ? "lock" :
                                     model.episode.id == episode.id ? "play.circle.fill" : "play.circle")
                         }
                     }
                     .buttonStyle(.plain)
-                    .disabled(model.terminalBusy || !model.isUnlocked(episode))
+                    .disabled(model.terminalBusy || !episode.playable)
                     .accessibilityLabel("Episode \(episode.id) · \(episode.title)")
                 }
             }
@@ -105,11 +137,59 @@ public struct ContentView: View {
         }
     }
 }
+
+private struct MissionOutlineView: View {
+    let model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Label("Einsatzrahmen", systemImage: "doc.text.magnifyingglass")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.md)
+            Divider()
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.md) {
+                    Text(model.episode.title)
+                        .font(.title3.bold())
+                        .accessibilityAddTraits(.isHeader)
+                    Text(model.episode.briefing)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(model.episode.tracks) { track in
+                        TrackSection(model: model, track: track, compact: true)
+                    }
+                }
+                .padding(Space.md)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .background(.bar)
+    }
+}
+
+#endif
+
 // MARK: - Einsatzrahmen
 struct BriefingView: View {
+    private enum Video: Identifiable {
+        case trailer
+        case scene(FinaleScene)
+
+        var id: String {
+            switch self {
+            case .trailer: "trailer"
+            case .scene(let scene): scene.id
+            }
+        }
+    }
+
     @Bindable var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
-    @State private var showingTrailer = false
+    @State private var video: Video?
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -117,15 +197,11 @@ struct BriefingView: View {
                     .gridProbe("header", area: "page")
                 Einsatzszene(episodeID: model.episode.id, solved: model.state.solved,
                              michaActivity: $model.lastMichaInteraction,
-                             isShowingTrailer: showingTrailer, openTerminal: { model.page = .terminal },
+                             isShowingExternalVideo: video != nil, openTerminal: { model.page = .terminal },
                              openDesktop: { model.page = .desktop })
                 .gridProbe("einsatzszene", area: "page")
-                Button {
-                    showingTrailer = true
-                } label: {
-                    Label("Staffel-2-Trailer ansehen", systemImage: "play.circle")
-                }
-                .gridProbe("trailer", area: "page")
+                videoControls
+                    .gridProbe("trailer", area: "page")
                 if model.state.solved {
                     successBanner
                         .gridProbe("success", area: "page")
@@ -156,10 +232,35 @@ struct BriefingView: View {
             .gridArea("page")
         }
         .background(Palette.paper.opacity(colorScheme == .dark ? 0.04 : 0.25))
-        .sheet(isPresented: $showingTrailer) {
-            TrailerView()
+        .sheet(item: $video) { selected in
+            switch selected {
+            case .trailer: TrailerView()
+            case .scene(let scene): FinaleSceneView(scene: scene)
+            }
         }
     }
+
+    private var videoControls: some View {
+        AdaptiveRow {
+            Button {
+                video = .trailer
+            } label: {
+                Label("NACHTDIFF-Trailer ansehen", systemImage: "play.circle")
+            }
+            Menu {
+                Button("Episode 4 · Alex’ Briefing") { video = .scene(.briefing) }
+                Button("Episode 6 · Zwei Uhren") { video = .scene(.clocks) }
+                Section("Mit Handlungsspoilern") {
+                    Button("Episode 5 · Blick in den lokalen Ausgang") { video = .scene(.dispatch) }
+                    Button("Episode 7 · Schlusssequenz (Spoiler)") { video = .scene(.credits) }
+                }
+            } label: {
+                Label("Videos ansehen", systemImage: "film")
+            }
+            .fixedSize()
+        }
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text("Episode \(model.episode.id) · \(model.episode.title)")
@@ -179,7 +280,7 @@ struct BriefingView: View {
         HStack(alignment: .top, spacing: Space.sm) {
             Image(systemName: "info.circle")
                 .foregroundStyle(Palette.copper)
-            Text("Die Befehle laufen als azubi in einer lokalen Alpine-Linux-VM ohne Netzwerk und ohne Zugriff auf deine Mac-Ordner.")
+            Text("Die Befehle laufen als azubi in \(Platform.linuxKind) ohne Netzwerk und ohne Zugriff auf deine \(Platform.hostName)-Ordner.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -196,9 +297,9 @@ struct BriefingView: View {
             if let message = BrowserMission.forEpisode(model.episode.id)?.resolution {
                 Text(message).font(.callout)
             } else {
-                Text("In Episode 1 – „Zu viele Rechte“ geht es weiter.")
+                Text("Auf Juris Bon stehen 0,50 Euro. Die Sicherung bestätigt Rikes 2,50 Euro. Der nächtliche Abgleich des Kaffeeautomaten hat die Buchung verändert. Rike heftet beide Fassungen zusammen. In Episode 1 wartet die nächste Akte: „Zu viele Rechte“.")
                     .font(.callout)
-                Label("Beweisstück „Die Kaffeekasse“ · Code S2-E0-KASSE", systemImage: "shippingbox")
+                Label("Beweisstück „Der Bon von 03:12 Uhr“ · Code S2-E0-KASSE", systemImage: "shippingbox")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -208,7 +309,7 @@ struct BriefingView: View {
                 }
                 ShareLink(item: FinaleHandoffView.report) { Label("Bericht teilen", systemImage: "square.and.arrow.up") }
             }
-            if let next = EpisodeCatalog.all.first(where: { $0.id == model.episode.id + 1 }), model.isUnlocked(next) {
+            if let next = EpisodeCatalog.all.first(where: { $0.id == model.episode.id + 1 && $0.playable }) {
                 Button("Weiter zu Episode \(next.id)") { model.selectEpisode(next) }
             }
         }
@@ -225,7 +326,7 @@ private struct TrailerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack {
-                Text("Ein Linux-Krimi · Staffel 2")
+                Text("NACHTDIFF · Ein Linux-Krimi")
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -234,8 +335,8 @@ private struct TrailerView: View {
             }
             if let player {
                 TrailerPlayer(player: player)
-                    .frame(width: 768, height: 432)
-                    .accessibilityLabel("Staffel-2-Trailer")
+                    .videoFrame()
+                    .accessibilityLabel("NACHTDIFF-Trailer")
             } else {
                 Text("Der Trailer konnte im App-Bundle nicht gefunden werden.")
                     .foregroundStyle(.secondary)
@@ -254,6 +355,7 @@ private struct TrailerView: View {
     }
 }
 
+#if os(macOS)
 struct TrailerPlayer: NSViewRepresentable {
     let player: AVPlayer
     var controls: AVPlayerViewControlsStyle = .inline
@@ -269,11 +371,36 @@ struct TrailerPlayer: NSViewRepresentable {
         view.player = player
     }
 }
+#else
+struct TrailerPlayer: UIViewControllerRepresentable {
+    enum Controls { case inline, none }
+
+    let player: AVPlayer
+    var controls: Controls = .inline
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.showsPlaybackControls = controls == .inline
+        controller.player = player
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
+        controller.player = player
+    }
+}
+#endif
 
 // MARK: - Spur
 struct TrackSection: View {
     @Bindable var model: AppModel
     let track: Track
+    var compact = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    /// The inspector column and a phone in portrait are both too narrow for side-by-side content.
+    private var stacked: Bool { compact || sizeClass == .compact }
+    private var inset: CGFloat { compact ? Space.sm : stacked ? Space.md : Space.lg }
     private var steps: [EpisodeStep] {
         model.episode.steps.filter { $0.trackID == track.id }
     }
@@ -282,20 +409,26 @@ struct TrackSection: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            HStack {
+            let headings = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout())
+            headings {
                 Text(track.title)
                     .font(.title3.bold())
                     .gridProbe("track-title-\(track.id)", area: "card-\(track.id)")
-                Text(track.summary)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Spacer()
+                if !track.summary.isEmpty {
+                    Text(track.summary)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             ForEach(steps) { step in
-                HStack(alignment: .top, spacing: Space.md) {
-                    Image(systemName: done(step) ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(done(step) ? Palette.evidenceGreen : Palette.copper)
+                let completed = done(step)
+                HStack(alignment: .top, spacing: compact ? Space.sm : Space.md) {
+                    Image(systemName: completed ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(completed ? Palette.evidenceGreen : Palette.copper)
                         .font(.title3)
+                        .accessibilityLabel(completed ? "Erledigt" : "Offen")
                     VStack(alignment: .leading, spacing: 4) {
                         Text(step.title)
                             .font(.headline)
@@ -313,7 +446,7 @@ struct TrackSection: View {
                         }
                         if let mission = BrowserMission.forEpisode(model.episode.id) {
                             if model.episode.id != 7, let answer = mission.responses[step.id] {
-                                MissionAnswerView(model: model, step: step, answer: answer)
+                                MissionAnswerView(model: model, step: step, answer: answer, compact: stacked)
                             }
                             let hints = mission.stepsByID[step.id]?.hints ?? []
                             if !hints.isEmpty {
@@ -328,21 +461,22 @@ struct TrackSection: View {
                     }
                 }
             }
-            if !evidenceForTrack.isEmpty {
-                HStack(spacing: Space.md) {
+            if !compact && !evidenceForTrack.isEmpty {
+                let cards = stacked ? AnyLayout(VStackLayout(spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.md))
+                cards {
                     ForEach(evidenceForTrack) { evidence in
                         EvidenceCardView(evidence: evidence, isSelected: model.selectedEvidenceIDs.contains(evidence.id)) {
                             model.toggleEvidence(evidence.id)
                         }
-                        .frame(maxWidth: 260)
+                        .frame(maxWidth: stacked ? .infinity : 260)
                     }
                 }
             }
         }
-        .padding(Space.lg)
+        .padding(inset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8))
-        .gridArea("card-\(track.id)", inset: Space.lg)
+        .gridArea("card-\(track.id)", inset: inset)
     }
     private func done(_ step: EpisodeStep) -> Bool {
         if model.episode.id != 0 { return model.state.isStepComplete(step.id) }
@@ -365,6 +499,7 @@ struct MissionAnswerView: View {
     let model: AppModel
     let step: EpisodeStep
     let answer: BrowserMission.Answer
+    var compact = false
     @State private var input = ""
     @State private var feedback: String?
 
@@ -375,7 +510,8 @@ struct MissionAnswerView: View {
                 Label("Antwort angenommen", systemImage: "checkmark.circle")
                     .foregroundStyle(Palette.evidenceGreen)
             } else {
-                HStack {
+                let controls = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout())
+                controls {
                     TextField(answer.format, text: $input)
                         .onSubmit(verify)
                         .accessibilityLabel(answer.question)

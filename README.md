@@ -1,9 +1,9 @@
-# Staffel Zwei
+# NACHTDIFF
 
 Native macOS-Fassung des Linux-Krimis „Staffel 2 · Rechenwerk Ostwind“ von
 <https://alex-schneider.dev/projekte/linux-krimi-staffel-2/>.
 
-Staffel Zwei ist eine **offline** nutzbare SwiftUI-App für Apple Silicon.
+NACHTDIFF ist ein **offline** spielbarer Linux-Krimi für Apple Silicon.
 Spielbar sind der Probelauf und sieben weitere Fälle bis zur Übergabe im
 Staffelfinale. Folge 4 wird nach Folge 3 freigeschaltet. Danach öffnet jeder
 abgeschlossene Fall die nächste Folge. Das Terminal führt
@@ -21,9 +21,9 @@ Internetzugriff für die per SHA-256 fixierten Alpine-Archive.
 Ein volles Xcode wird nicht benötigt.
 
 ```bash
-./build.sh              # Release-Build nach dist/StaffelZwei.app
+./build.sh              # Release-Build nach dist/NACHTDIFF.app
 ./build.sh --debug      # Debug-Build
-./build.sh --install    # zusätzlich nach ~/Applications/StaffelZwei.app
+./build.sh --install    # zusätzlich nach ~/Applications/NACHTDIFF.app
 ```
 
 Das Skript:
@@ -31,7 +31,7 @@ Das Skript:
 - baut mit dem SDK 26.5 der Command Line Tools (`STAFFELZWEI_SDK` überschreibt das),
 - legt das Bundle in einem frischen Staging-Verzeichnis unter
   `~/Library/Developer/StaffelZwei/staging` an und verschiebt es danach nach `dist/`,
-- sichert ein vorhandenes `dist/StaffelZwei.app` als `StaffelZwei.app.bak-<Zeitstempel>`
+- sichert ein vorhandenes `dist/NACHTDIFF.app` als `NACHTDIFF.app.bak-<Zeitstempel>`
   (nichts wird gelöscht),
 - legt Kernel und Startdateisystem im App-Bundle ab und signiert
   **ad hoc** mit dem Virtualization-Entitlement,
@@ -43,14 +43,14 @@ Build-Artefakte liegen außerhalb des Repos:
 ## Starten
 
 ```bash
-open dist/StaffelZwei.app
+open dist/NACHTDIFF.app
 ```
 
 Für isolierte Läufe (Tests, Screenshots) den Ablageort des Spielstands
 umbiegen – die App schreibt dann ausschließlich dorthin:
 
 ```bash
-open -n --env "APP_STORE=$(mktemp -d)" dist/StaffelZwei.app
+open -n --env "APP_STORE=$(mktemp -d)" dist/NACHTDIFF.app
 ```
 
 Ohne `APP_STORE` liegen `spielstand.json` und `linux-arm64.raw` unter
@@ -58,6 +58,31 @@ Ohne `APP_STORE` liegen `spielstand.json` und `linux-arm64.raw` unter
 Kassenliste und vorhandene Missionsbelege aus älteren Spielständen übernommen.
 Die weiteren Episoden haben getrennte Abbilder unter `episoden/`. „Fortschritt
 zurücksetzen“ sichert den Spielstand und die Festplatte der aktiven Episode.
+
+## iPhone
+
+Dieselben Quellen bauen auch eine iPhone-App (ab iOS 18). Dafür braucht es ein
+volles Xcode mit iOS-Plattform, außerdem Python, Go und `7zz` wie beim Mac-Build.
+
+```bash
+./build-ios.sh              # Debug-Build für den iOS-Simulator nach dist/ios-simulator/
+./build-ios.sh --release    # Release-Build für den Simulator
+./build-ios.sh --run        # zusätzlich im gebooteten Simulator installieren und starten
+./build-ios.sh --device     # arm64 für echte Geräte, unsigniert, nach dist/ios-device/
+```
+
+- iOS erlaubt Apps keine Virtualisierung. Das Linux läuft deshalb als
+  x86-Alpine im Emulator [v86](https://github.com/copy/v86) (WebAssembly) in
+  einer unsichtbaren Web-Ansicht; das Terminal selbst ist nativ. Der Gast wird
+  von `tools/build-linux-guest-x86.py` aus per SHA-256 fixierten Archiven gebaut
+  und liegt unter `~/Library/Developer/StaffelZwei/linux-guest-x86`.
+- Die Platte heißt auf dem iPhone `linux-x86.raw` (32 MB) und liegt im
+  App-Container unter `Library/Application Support/StaffelZwei/`.
+- Der Linux-Bildschirm (grafische Episoden) steht nur auf dem Mac zur Verfügung.
+- Das Simulator-Bundle ist ad hoc signiert. Das Geräte-Bundle bleibt unsigniert:
+  Zertifikat, Team und Provisioning gehören zum eigenen Apple-Konto.
+- Lizenzen der mitgelieferten Teile: `Resources/PhoneEmulator/LICENSES.txt`
+  (v86 BSD-2-Clause, SeaBIOS LGPLv3).
 
 ## Testen
 
@@ -103,9 +128,9 @@ und berühren niemals echte Nutzerdaten.
 | `tools/grid-lint.sh` | Rasterregeln für `Sources` |
 | `tools/windows.swift` | Fenster eines Prozesses per `--pid` auflisten |
 
-## Der Probelauf
+## Der Bon von 03:12 Uhr
 
-Im Einsatzrahmen öffnet **Staffel-2-Trailer ansehen** den nativen Videoplayer.
+Rikes Abendabschluss und Juris Bon weichen um zwei Euro voneinander ab. Im Einsatzrahmen öffnet **NACHTDIFF-Trailer ansehen** den nativen Videoplayer.
 Der Trailer samt deutscher Untertitelspur liegt im App-Bundle und ist offline verfügbar.
 
 Ziel: die veränderte Kaffeekasse-Liste (`/srv/rechenwerk/uebung/kaffeekasse.csv`)

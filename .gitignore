@@ -19,6 +19,8 @@ dist/
 *.app.bak-*/
 *.dmg
 *.zip
+windows/node_modules/
+windows/.cache/
 
 # Linux-Gast: generierte Kernel-/initramfs-Artefakte
 Image
@@ -52,3 +54,8 @@ tools/linux-guest/out/
 .env
 .env.*
 !.env.example
+
+# Trailer build
+trailer/.venv/
+trailer/build/
+trailer/out/

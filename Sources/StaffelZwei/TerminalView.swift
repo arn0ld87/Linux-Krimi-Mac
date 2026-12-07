@@ -1,36 +1,83 @@
 import SwiftUI
 import StaffelCore
+@preconcurrency import SwiftTerm
 
 // MARK: - Terminal
 
 struct TerminalView: View {
     @Bindable var model: AppModel
-    @FocusState private var inputFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             terminalBar
                 .gridProbe("terminal-bar", area: "terminal", edge: nil)
             Divider()
-            transcript
+            TerminalSurfaceView(surface: model.terminalSurface)
                 .gridProbe("terminal-transcript", area: "terminal", edge: nil)
-            Divider()
-            inputRow
-                .gridProbe("terminal-input", area: "terminal", edge: nil)
         }
         .background(Palette.terminalBackground)
         .foregroundStyle(Palette.terminalForeground)
-        .onAppear {
-            inputFocused = true
-            model.startLinux()
+        .task {
+            if !model.interactiveShellOpen { await model.openInteractiveTerminal() }
+        }
+        .alert("Wartung in der Spiel-VM", isPresented: $model.requestsMaintenance) {
+            Button("Abbrechen", role: .cancel) {}
+            Button("Root-Shell öffnen", role: .destructive) {
+                Task { await model.openInteractiveTerminal(maintenance: true) }
+            }
+        } message: {
+            Text("Beim Wechsel endet die aktuelle Shell-Sitzung. Root kann Systemdateien und Missionsdaten in dieser Offline-VM ändern. Mit exit öffnet sich wieder eine azubi-Shell.")
         }
         .gridArea("terminal", inset: 0)
     }
 
+    #if os(iOS)
+    /// Two lines on a phone: who and where, then what Linux is doing.
+    private var terminalBar: some View {
+        HStack(alignment: .center, spacing: Space.md) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack(spacing: Space.sm) {
+                    Circle().fill(Palette.terminalPrompt).frame(width: 8, height: 8)
+                    Text(model.maintenanceShell ? "root@rw-srv01" : "azubi@rw-srv01")
+                        .foregroundStyle(Palette.terminalPrompt)
+                    Text(model.maintenanceShell ? "Wartungsmodus" : model.state.cwd)
+                        .foregroundStyle(.secondary)
+                        .truncationMode(.head)
+                }
+                .font(.system(.footnote, design: .monospaced))
+                .lineLimit(1)
+                Text(model.linuxMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            // The Mac opens the maintenance shell with Ctrl-Opt-Cmd-R; a phone has no such chord.
+            Menu {
+                Button("Root-Shell für Wartung …", systemImage: "wrench.and.screwdriver") {
+                    model.terminalSurface.view.requestMaintenance?()
+                }
+                .disabled(!model.interactiveShellOpen || model.maintenanceShell)
+                Button("Tastatur ausblenden", systemImage: "keyboard.chevron.compact.down") {
+                    _ = model.terminalSurface.view.resignFirstResponder()
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityLabel("Terminal-Aktionen")
+        }
+        .padding(.leading, Space.md)
+        .padding(.trailing, Space.xs)
+        .padding(.vertical, Space.xs)
+        .background(Palette.terminalBackground)
+    }
+    #else
     private var terminalBar: some View {
         HStack(spacing: Space.md) {
             Circle().fill(Palette.terminalPrompt).frame(width: 8, height: 8)
-            Text("azubi@rw-srv01")
+            Text(model.maintenanceShell ? "root@rw-srv01" : "azubi@rw-srv01")
                 .font(.system(.callout, design: .monospaced))
                 .foregroundStyle(Palette.terminalPrompt)
             Text(model.linuxMessage)
@@ -39,7 +86,7 @@ struct TerminalView: View {
                 .lineLimit(1)
                 .help(model.linuxMessage)
             Spacer()
-            Text(model.state.cwd)
+            Text(model.maintenanceShell ? "Wartungsmodus" : model.state.cwd)
                 .font(.system(.caption, design: .monospaced))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -49,73 +96,122 @@ struct TerminalView: View {
         .padding(.vertical, Space.sm)
         .background(Palette.terminalBackground)
     }
+    #endif
 
-    private var transcript: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(model.state.transcript) { entry in
-                        Text(entry.text)
-                            .font(.system(.body, design: .monospaced))
-                            .foregroundStyle(color(for: entry.kind))
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .id(entry.id)
-                    }
-                    Color.clear.frame(height: 1).id("bottom")
-                }
-                .padding(Space.md)
+}
+
+#if os(macOS)
+@MainActor
+private struct TerminalSurfaceView: NSViewRepresentable {
+    let surface: GuestTerminalSurface
+
+    func makeNSView(context: Context) -> GuestTerminalEmulator { surface.view }
+
+    func updateNSView(_ view: GuestTerminalEmulator, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(view: surface.view) }
+
+    static func dismantleNSView(_ view: GuestTerminalEmulator, coordinator: Coordinator) {
+        coordinator.removeShortcutMonitor()
+    }
+
+    @MainActor
+    final class Coordinator {
+        private var shortcutMonitor: Any?
+
+        init(view: GuestTerminalEmulator) {
+            shortcutMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak view] event in
+                guard let view, let window = view.window, event.window === window,
+                      event.keyCode == 15,
+                      event.modifierFlags.intersection([.control, .option, .command, .shift])
+                        == [.control, .option, .command] else { return event }
+                if !event.isARepeat { view.requestMaintenance?() }
+                return nil
             }
-            .onChange(of: model.state.transcript.last?.id) {
-                withAnimation { proxy.scrollTo("bottom", anchor: .bottom) }
-            }
+        }
+
+        func removeShortcutMonitor() {
+            if let shortcutMonitor { NSEvent.removeMonitor(shortcutMonitor) }
+            shortcutMonitor = nil
+        }
+    }
+}
+
+#else
+@MainActor
+private struct TerminalSurfaceView: UIViewRepresentable {
+    let surface: GuestTerminalSurface
+
+    func makeUIView(context: Context) -> GuestTerminalEmulator { surface.view }
+
+    func updateUIView(_ view: GuestTerminalEmulator, context: Context) {}
+}
+#endif
+
+@MainActor
+final class GuestTerminalEmulator: SwiftTerm.TerminalView {
+    var requestMaintenance: (() -> Void)?
+
+    #if os(macOS)
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window else { return }
+        DispatchQueue.main.async { [weak self, weak window] in
+            guard let self, let window, self.window === window else { return }
+            window.makeFirstResponder(self)
+        }
+    }
+    #endif
+}
+
+@MainActor
+final class GuestTerminalSurface: @preconcurrency TerminalViewDelegate {
+    let view = GuestTerminalEmulator(frame: .zero)
+    private weak var model: AppModel?
+
+    init(model: AppModel) {
+        self.model = model
+        #if os(macOS)
+        view.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
+        view.setAccessibilityLabel("Linux-Terminal")
+        #else
+        // Follows the Dynamic Type setting, capped so a usable number of columns remains.
+        view.font = UIFontMetrics(forTextStyle: .body)
+            .scaledFont(for: .monospacedSystemFont(ofSize: 12, weight: .regular), maximumPointSize: 22)
+        view.accessibilityLabel = "Linux-Terminal"
+        #endif
+        view.nativeBackgroundColor = PlatformColor(Palette.terminalBackground)
+        view.nativeForegroundColor = PlatformColor(Palette.terminalForeground)
+        view.terminalDelegate = self
+        view.requestMaintenance = { [weak model] in
+            guard let model, model.page == .terminal, model.interactiveShellOpen,
+                  !model.maintenanceShell, !model.requestsMaintenance else { return }
+            model.requestsMaintenance = true
         }
     }
 
-    private func color(for kind: TranscriptEntry.Kind) -> Color {
-        switch kind {
-        case .input: return Palette.terminalForeground
-        case .output: return Palette.terminalForeground.opacity(0.9)
-        case .error: return Palette.terminalError
-        case .system: return Palette.terminalPrompt.opacity(0.85)
-        }
+    func feed(_ bytes: Data) {
+        view.feed(byteArray: Array(bytes)[...])
     }
 
-    private var inputRow: some View {
-        HStack(spacing: Space.sm) {
-            Text("azubi@rw-srv01:\(promptPath)$")
-                .font(.system(.body, design: .monospaced))
-                .foregroundStyle(Palette.terminalPrompt)
-            TextField(model.terminalBusy ? "Linux arbeitet …" : "Befehl eingeben", text: $model.terminalInput)
-                .textFieldStyle(.plain)
-                .font(.system(.body, design: .monospaced))
-                .foregroundStyle(Palette.terminalForeground)
-                .focused($inputFocused)
-                .onSubmit { model.runCommand(model.terminalInput) }
-                .accessibilityLabel("Terminal-Eingabe")
-            Button {
-                model.runCommand(model.terminalInput)
-            } label: {
-                Image(systemName: "arrow.right.circle.fill")
-            }
-            .buttonStyle(.plain)
-            .help("Befehl ausführen")
-            .accessibilityLabel("Befehl ausführen")
-            .disabled(model.terminalBusy)
-        }
-        .padding(.horizontal, Space.md)
-        .padding(.vertical, Space.md)
-        .background(Palette.terminalBackground)
+    func clear() {
+        view.feed(text: "\u{001B}c\u{001B}[3J")
     }
 
-    private var promptPath: String {
-        let home = VPath.home
-        if model.state.cwd == home { return "~" }
-        if model.state.cwd.hasPrefix(home + "/") {
-            return "~" + model.state.cwd.dropFirst(home.count)
-        }
-        return model.state.cwd
+    func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
+        model?.sendTerminalInput(Data(data))
     }
+
+    func sizeChanged(source: SwiftTerm.TerminalView, newCols: Int, newRows: Int) {
+        model?.resizeTerminal(rows: newRows, cols: newCols)
+    }
+
+    func setTerminalTitle(source: SwiftTerm.TerminalView, title: String) {}
+    func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {}
+    func scrolled(source: SwiftTerm.TerminalView, position: Double) {}
+    func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {}
+    func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String: String]) {}
+    func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {}
 }
 
 // MARK: - Aktenwand
@@ -323,12 +419,12 @@ struct SuspectRow: View {
             HStack(spacing: Space.md) {
                 Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
                     .foregroundStyle(isSelected ? Palette.copper : .secondary)
-                if let portrait = Einsatzbilder.load(suspect.id, "webp") {
-                    Image(nsImage: portrait)
+                if let portrait = Einsatzbilder.load(suspect.portraitName ?? suspect.id, "webp") {
+                    Image(platformImage: portrait)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 44, height: 44)
-                        .clipShape(Circle())
+                        .frame(width: 64, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                         .accessibilityHidden(true)
                 } else {
                     Image(systemName: suspect.systemImage)
@@ -366,6 +462,7 @@ struct SuspectRow: View {
 
 struct HelpView: View {
     @Bindable var model: AppModel
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private let commands: [(String, String)] = [
         ("pwd", "Aktuelles Verzeichnis anzeigen"),
@@ -398,10 +495,13 @@ struct HelpView: View {
                     Text("Befehle")
                         .font(.title3.bold())
                     ForEach(commands, id: \.0) { command, description in
-                        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                        let narrow = sizeClass == .compact
+                        let row = narrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.md))
+                        row {
                             Text(command)
                                 .font(.system(.body, design: .monospaced))
-                                .frame(width: 232, alignment: .leading)
+                                .frame(width: narrow ? nil : 232, alignment: .leading)
                             Text(description)
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
@@ -427,8 +527,7 @@ struct HelpView: View {
                                 .textSelection(.enabled)
                             Spacer(minLength: 0)
                             Button {
-                                NSPasteboard.general.clearContents()
-                                NSPasteboard.general.setString(example, forType: .string)
+                                Platform.copy(example)
                             } label: {
                                 Image(systemName: "doc.on.doc")
                             }
@@ -446,6 +545,7 @@ struct HelpView: View {
                 .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8))
                 .gridProbe("help-beispiele", area: "page")
 
+                #if os(macOS)
                 VStack(alignment: .leading, spacing: Space.sm) {
                     Text("Tastatur")
                         .font(.title3.bold())
@@ -458,6 +558,7 @@ struct HelpView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8))
                 .gridProbe("help-tastatur", area: "page")
+                #endif
 
                 Label("Die lokale Linux-VM besitzt eine eigene Festplatte und arbeitet offline. Änderungen in deinem Linux-Home und in der Übung bleiben im Spielstand erhalten.", systemImage: "info.circle")
                     .font(.callout)

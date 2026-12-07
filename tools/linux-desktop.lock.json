@@ -130,9 +130,9 @@
     "sha256":"1d1c6ec06010019f288223fcddc29c7fe0f7521a0e70fdb1c6131814ebae75fc"
   },
   {
-    "file":"glib-2.88.1-r1.apk",
+    "file":"glib-2.88.4-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"0ae89191a79ea5d5a02515e41f29b62e5e0a0a80fb059804bbbacac2d77cce4e"
+    "sha256":"0605a48319f3cca14b3d026175fd7c41a28c854632cda48fc12d1a1318ab5919"
   },
   {
     "file":"glycin-image-rs-2.1.5-r0.apk",
@@ -150,9 +150,9 @@
     "sha256":"4dab6e86b850fe1b5bc0cf2fac17efa4d7f648bea44f3d9019694cc1e1cb12b7"
   },
   {
-    "file":"gnutls-3.8.13-r0.apk",
+    "file":"gnutls-3.8.14-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"8678c104d4c08e7e41b5fcacdfdbffa208066bcb1c3f7f8b620e0a6bd22b3e40"
+    "sha256":"08b57e617c3e829736103d62178bf88d7abb5eb0e52e7e98dce65bacf87066a7"
   },
   {
     "file":"gobject-introspection-1.86.0-r1.apk",
@@ -295,14 +295,14 @@
     "sha256":"5d34945e0cdbf0fb585630368d9f5ec26658716a76dae44a45e927bb27b1f673"
   },
   {
-    "file":"libexpat-2.10.0-r0.apk",
+    "file":"libexpat-2.11.0-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"99144fe0b1bb9316a3bc30c38707996767806661f4a0456fcf4565ac92e79b0f"
+    "sha256":"cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373"
   },
   {
-    "file":"libffi-3.5.2-r1.apk",
+    "file":"libffi-3.8.2-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"9a67280b0c7c62db658c2d4d32ed1199903bef859c32dd4245e1a7e35c89ab4b"
+    "sha256":"231d78957b26072bee17deab6cfc26c6ad3336ab52435f479ad63a2af1e6d1d4"
   },
   {
     "file":"libfm-1.4.0-r0.apk",
@@ -315,9 +315,9 @@
     "sha256":"d9616c3ef4a5129e33430b0c978d199813ec559e94a750c7359c2a7f5b3ab8ec"
   },
   {
-    "file":"libfontenc-1.1.9-r0.apk",
+    "file":"libfontenc-1.1.10-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"a0426b36ce7b2c8a8049daa01f47a765ec10b4cc336e0e8d14327e998e80fb89"
+    "sha256":"6bb4dc07dbe726931072f4f9a35002e996df575c786ff259608eaea3b18074b6"
   },
   {
     "file":"libgcc-15.2.0-r5.apk",
@@ -530,9 +530,9 @@
     "sha256":"5d389f949f0f0e1753fcbfeeda8f06f12c9f14b13ec1cadb7f553cc8f11420a8"
   },
   {
-    "file":"libxfont2-2.0.8-r0.apk",
+    "file":"libxfont2-2.0.10-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/",
-    "sha256":"e1d499da6acd64ae8e440c91ad825cdc9d410d1cddd45173e38c1dea574dd13b"
+    "sha256":"cd05e6378e0a529fa0126b5910c5000fc6b61e53080792a13b74fd331616560b"
   },
   {
     "file":"libxft-2.3.9-r0.apk",
@@ -560,9 +560,9 @@
     "sha256":"16da12a6b9cbe819c5e5779ea94067f09d945800f00f2fb0fdfd74197c362018"
   },
   {
-    "file":"libxml2-2.13.9-r2.apk",
+    "file":"libxml2-2.13.9-r5.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"0a860a26ebdfea491498386fe682130f4c5565e46ee8e0a2281256db2ef1be27"
+    "sha256":"1b955e97abfb07f24a1d6d4b7699be8f4f55fc180fd1f8191408335c36bf603c"
   },
   {
     "file":"libxmu-1.3.1-r0.apk",
@@ -805,13 +805,13 @@
     "sha256":"3d131ef2ccbdbe25d373e99b83728dbd4f5c85a2b33388114e172c6099eb0142"
   },
   {
-    "file":"xz-libs-5.8.4-r0.apk",
+    "file":"xz-libs-5.8.5-r0.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"9be375832e747afe14f98e400e8b55d8f6fde25e41663090c81600628daab093"
+    "sha256":"1aeb4822fb375c07d32d35170993a31a1c533b270ee6f408eb0c117b65782476"
   },
   {
-    "file":"zstd-libs-1.5.7-r2.apk",
+    "file":"zstd-libs-1.6.0-r1.apk",
     "base":"https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/",
-    "sha256":"2bb5136c89f5b0bbe1554c8915a3b520d5aa63ae2a51d4d821eb81698db5a818"
+    "sha256":"923a9b5fffbc8272ce65b67fa7f768a9e3ea55c395b36030dc11635f29645eae"
   }
 ]
