@@ -1,6 +1,7 @@
 import AVKit
 import SwiftUI
 import StaffelCore
+#if os(macOS)
 /// Hauptfenster mit Navigation links und Einsatzrahmen rechts.
 public struct ContentView: View {
     @Bindable var model: AppModel
@@ -170,6 +171,8 @@ private struct MissionOutlineView: View {
     }
 }
 
+#endif
+
 // MARK: - Einsatzrahmen
 struct BriefingView: View {
     private enum Video: Identifiable {
@@ -238,11 +241,11 @@ struct BriefingView: View {
     }
 
     private var videoControls: some View {
-        HStack(spacing: Space.sm) {
+        AdaptiveRow {
             Button {
                 video = .trailer
             } label: {
-                Label("Staffel-2-Trailer ansehen", systemImage: "play.circle")
+                Label("NACHTDIFF-Trailer ansehen", systemImage: "play.circle")
             }
             Menu {
                 Button("Episode 4 · Alex’ Briefing") { video = .scene(.briefing) }
@@ -277,7 +280,7 @@ struct BriefingView: View {
         HStack(alignment: .top, spacing: Space.sm) {
             Image(systemName: "info.circle")
                 .foregroundStyle(Palette.copper)
-            Text("Die Befehle laufen als azubi in einer lokalen Alpine-Linux-VM ohne Netzwerk und ohne Zugriff auf deine Mac-Ordner.")
+            Text("Die Befehle laufen als azubi in \(Platform.linuxKind) ohne Netzwerk und ohne Zugriff auf deine \(Platform.hostName)-Ordner.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -294,9 +297,9 @@ struct BriefingView: View {
             if let message = BrowserMission.forEpisode(model.episode.id)?.resolution {
                 Text(message).font(.callout)
             } else {
-                Text("In Episode 1 – „Zu viele Rechte“ geht es weiter.")
+                Text("Auf Juris Bon stehen 0,50 Euro. Die Sicherung bestätigt Rikes 2,50 Euro. Der nächtliche Abgleich des Kaffeeautomaten hat die Buchung verändert. Rike heftet beide Fassungen zusammen. In Episode 1 wartet die nächste Akte: „Zu viele Rechte“.")
                     .font(.callout)
-                Label("Beweisstück „Die Kaffeekasse“ · Code S2-E0-KASSE", systemImage: "shippingbox")
+                Label("Beweisstück „Der Bon von 03:12 Uhr“ · Code S2-E0-KASSE", systemImage: "shippingbox")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -323,7 +326,7 @@ private struct TrailerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack {
-                Text("Ein Linux-Krimi · Staffel 2")
+                Text("NACHTDIFF · Ein Linux-Krimi")
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -332,8 +335,8 @@ private struct TrailerView: View {
             }
             if let player {
                 TrailerPlayer(player: player)
-                    .frame(width: 768, height: 432)
-                    .accessibilityLabel("Staffel-2-Trailer")
+                    .videoFrame()
+                    .accessibilityLabel("NACHTDIFF-Trailer")
             } else {
                 Text("Der Trailer konnte im App-Bundle nicht gefunden werden.")
                     .foregroundStyle(.secondary)
@@ -352,6 +355,7 @@ private struct TrailerView: View {
     }
 }
 
+#if os(macOS)
 struct TrailerPlayer: NSViewRepresentable {
     let player: AVPlayer
     var controls: AVPlayerViewControlsStyle = .inline
@@ -367,14 +371,36 @@ struct TrailerPlayer: NSViewRepresentable {
         view.player = player
     }
 }
+#else
+struct TrailerPlayer: UIViewControllerRepresentable {
+    enum Controls { case inline, none }
+
+    let player: AVPlayer
+    var controls: Controls = .inline
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.showsPlaybackControls = controls == .inline
+        controller.player = player
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
+        controller.player = player
+    }
+}
+#endif
 
 // MARK: - Spur
 struct TrackSection: View {
     @Bindable var model: AppModel
     let track: Track
     var compact = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private var inset: CGFloat { compact ? Space.sm : Space.lg }
+    /// The inspector column and a phone in portrait are both too narrow for side-by-side content.
+    private var stacked: Bool { compact || sizeClass == .compact }
+    private var inset: CGFloat { compact ? Space.sm : stacked ? Space.md : Space.lg }
     private var steps: [EpisodeStep] {
         model.episode.steps.filter { $0.trackID == track.id }
     }
@@ -383,7 +409,7 @@ struct TrackSection: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            let headings = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout())
+            let headings = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout())
             headings {
                 Text(track.title)
                     .font(.title3.bold())
@@ -420,7 +446,7 @@ struct TrackSection: View {
                         }
                         if let mission = BrowserMission.forEpisode(model.episode.id) {
                             if model.episode.id != 7, let answer = mission.responses[step.id] {
-                                MissionAnswerView(model: model, step: step, answer: answer, compact: compact)
+                                MissionAnswerView(model: model, step: step, answer: answer, compact: stacked)
                             }
                             let hints = mission.stepsByID[step.id]?.hints ?? []
                             if !hints.isEmpty {
@@ -436,12 +462,13 @@ struct TrackSection: View {
                 }
             }
             if !compact && !evidenceForTrack.isEmpty {
-                HStack(spacing: Space.md) {
+                let cards = stacked ? AnyLayout(VStackLayout(spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.md))
+                cards {
                     ForEach(evidenceForTrack) { evidence in
                         EvidenceCardView(evidence: evidence, isSelected: model.selectedEvidenceIDs.contains(evidence.id)) {
                             model.toggleEvidence(evidence.id)
                         }
-                        .frame(maxWidth: 260)
+                        .frame(maxWidth: stacked ? .infinity : 260)
                     }
                 }
             }

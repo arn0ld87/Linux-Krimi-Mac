@@ -1,7 +1,9 @@
 import Foundation
 import SwiftUI
 import StaffelCore
+#if os(macOS)
 import Virtualization
+#endif
 
 /// Zentraler App-Zustand: hält die Engine, persistiert und steuert die Navigation.
 @MainActor
@@ -14,6 +16,8 @@ public final class AppModel {
     /// Meldung nach einem Speichervorgang.
     public private(set) var statusMessage: String?
     public var appearance: AppearancePreference = .system
+    /// The server room hub is on screen.
+    var showingZentrale = false
     var lastMichaInteraction = Date()
     public private(set) var terminalBusy = false
     private(set) var interactiveShellOpen = false
@@ -94,7 +98,7 @@ public final class AppModel {
 
     public var state: GameState { engine.state }
     public var episode: Episode { engine.state.episode }
-    var supportsDesktop: Bool { BrowserMission.supportsDesktop(episode.id) }
+    var supportsDesktop: Bool { Platform.supportsDesktop(episode.id) }
 
     // MARK: Navigation
 
@@ -109,7 +113,9 @@ public final class AppModel {
         }
     }
 
+    #if os(macOS)
     var desktopMachine: VZVirtualMachine? { desktopReady ? guest.displayMachine : nil }
+    #endif
 
     public func selectEpisode(_ episode: Episode) {
         guard episode.playable, !terminalBusy else { return }
@@ -259,7 +265,7 @@ public final class AppModel {
         let reply = try await guest.connect(cwd: state.cwd, seed: engine.linuxSeed)
         applyLinux(reply)
         linuxConnected = true
-        linuxMessage = "Alpine Linux · ARM64 · Offline"
+        linuxMessage = "Alpine Linux · \(Platform.linuxArchitecture) · Offline"
     }
 
     private func applyLinux(_ reply: LinuxGuest.Reply) {

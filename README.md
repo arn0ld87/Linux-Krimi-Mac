@@ -143,9 +143,9 @@ Alpine-Archive herunter.
 > ```
 
 ```bash
-./build.sh              # Release-Build nach dist/StaffelZwei.app
+./build.sh              # Release-Build nach dist/NACHTDIFF.app
 ./build.sh --debug      # Debug-Build
-./build.sh --install    # zusätzlich nach ~/Applications/StaffelZwei.app
+./build.sh --install    # zusätzlich nach ~/Applications/NACHTDIFF.app
 ```
 
 Das Skript
@@ -153,7 +153,7 @@ Das Skript
 * baut gegen das SDK der aktiven Toolchain (`STAFFELZWEI_SDK` überschreibt es),
 * legt das Bundle in einem frischen Staging-Verzeichnis unter
   `~/Library/Developer/StaffelZwei/staging` an und verschiebt es danach nach `dist/`,
-* sichert ein vorhandenes `dist/StaffelZwei.app` als `StaffelZwei.app.bak-<Zeitstempel>`
+* sichert ein vorhandenes `dist/NACHTDIFF.app` als `NACHTDIFF.app.bak-<Zeitstempel>`
   (nichts wird gelöscht),
 * legt Kernel und Startdateisystem im App-Bundle ab und signiert
   **ad hoc** mit dem Virtualization-Entitlement,
@@ -165,15 +165,40 @@ Build-Artefakte liegen bewusst außerhalb des Repos:
 ### Starten
 
 ```bash
-open dist/StaffelZwei.app
+open dist/NACHTDIFF.app
 ```
 
 Für isolierte Läufe (Tests, Screenshots) den Ablageort des Spielstands
 umbiegen – die App schreibt dann ausschließlich dorthin:
 
 ```bash
-open -n --env "APP_STORE=$(mktemp -d)" dist/StaffelZwei.app
+open -n --env "APP_STORE=$(mktemp -d)" dist/NACHTDIFF.app
 ```
+
+### iPhone
+
+Dieselben Quellen bauen auch eine iPhone-App (ab iOS 18). Dafür braucht es ein
+volles Xcode mit iOS-Plattform, außerdem Python, Go und `7zz` wie beim Mac-Build.
+
+```bash
+./build-ios.sh              # Debug-Build für den iOS-Simulator nach dist/ios-simulator/
+./build-ios.sh --release    # Release-Build für den Simulator
+./build-ios.sh --run        # zusätzlich im gebooteten Simulator installieren und starten
+./build-ios.sh --device     # arm64 für echte Geräte, unsigniert, nach dist/ios-device/
+```
+
+* iOS erlaubt Apps keine Virtualisierung. Das Linux läuft deshalb als
+  x86-Alpine im Emulator [v86](https://github.com/copy/v86) (WebAssembly) in
+  einer unsichtbaren Web-Ansicht; das Terminal selbst ist nativ. Der Gast wird
+  von `tools/build-linux-guest-x86.py` aus per SHA-256 fixierten Archiven gebaut
+  und liegt unter `~/Library/Developer/StaffelZwei/linux-guest-x86`.
+* Die Platte heißt auf dem iPhone `linux-x86.raw` (32 MB) und liegt im
+  App-Container unter `Library/Application Support/StaffelZwei/`.
+* Der Linux-Bildschirm (grafische Episoden) steht nur auf dem Mac zur Verfügung.
+* Das Simulator-Bundle ist ad hoc signiert. Das Geräte-Bundle bleibt unsigniert:
+  Zertifikat, Team und Provisioning gehören zum eigenen Apple-Konto.
+* Lizenzen der mitgelieferten Teile: `Resources/PhoneEmulator/LICENSES.txt`
+  (v86 BSD-2-Clause, SeaBIOS LGPLv3).
 
 ### Testen
 

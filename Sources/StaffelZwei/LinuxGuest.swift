@@ -1,3 +1,4 @@
+#if os(macOS)
 import Darwin
 import Foundation
 import StaffelCore
@@ -5,40 +6,9 @@ import Virtualization
 
 /// Serial transport and lifecycle of the local Alpine guest.
 final class LinuxGuest: NSObject, VZVirtualMachineDelegate {
-    struct Reply: Decodable {
-        let id: UUID?
-        let ready: Bool?
-        let cwd: String?
-        let output: String?
-        let failed: Bool?
-        let files: [String: String]?
-        let checks: Set<String>?
-        let accepted: Bool?
-        let error: String?
-        let terminalOutput: Data?
-        let terminalPrompt: Bool?
-        let terminalClosed: Bool?
-        let terminalDesktop: Bool?
-    }
-
-    struct TerminalSize: Encodable, Equatable {
-        var rows = 24
-        var cols = 80
-    }
-
-    private struct Request: Encodable {
-        let id: UUID
-        let command: String
-        let cwd: String
-        let seed: [String: String]?
-        let episode: Int
-        let step: String?
-        let answer: String?
-        let desktop: String?
-        let terminal: String?
-        let terminalBytes: Data?
-        let terminalSize: TerminalSize?
-    }
+    typealias Reply = GuestReply
+    typealias TerminalSize = GuestTerminalSize
+    private typealias Request = GuestRequest
 
     private let directory: URL
     private let episode: Int
@@ -326,3 +296,4 @@ private struct GuestError: LocalizedError {
 
     init(_ message: String) { errorDescription = message }
 }
+#endif

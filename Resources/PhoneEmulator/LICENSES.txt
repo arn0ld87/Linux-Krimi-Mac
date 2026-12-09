@@ -1,0 +1,14 @@
+NACHTDIFF for iPhone runs Alpine Linux inside an emulator that ships with the app.
+
+v86 (libv86.mjs, v86.wasm)
+  https://github.com/copy/v86 – BSD 2-Clause License, see LICENSE-v86.txt.
+
+SeaBIOS (seabios.bin)
+  https://www.seabios.org – GNU LGPL v3. Unmodified binary from the v86
+  repository (bios/seabios.bin, commit 3d290f2fcdde31e41a70374fc87fc6ba19bc6849).
+  Source: https://git.seabios.org/seabios.git
+
+Alpine Linux 3.24 (bzImage, initramfs.cpio.gz)
+  https://alpinelinux.org – Linux kernel (GPL v2) and Alpine packages under
+  their respective licenses. Built by tools/build-linux-guest-x86.py from
+  the pinned upstream archives listed there.

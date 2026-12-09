@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "StaffelZwei",
-    platforms: [.macOS(.v15)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     dependencies: [
         .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", exact: "1.11.2"),
     ],

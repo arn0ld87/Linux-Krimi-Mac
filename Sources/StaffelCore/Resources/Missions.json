@@ -7,7 +7,7 @@
       "caseTitle": "Der Rechtefund",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Auf rw-srv01 ist eine unerwartete Freigabe aufgetaucht. Sichere die Regel, die Dateirechte und den passenden Audit-Eintrag. Bring anschließend die beiden auffälligen Dateien unverändert in Quarantäne.",
+      "briefing": "22:15 Uhr. Das Funkgerät auf Michas Tisch knackt. Alex, Leiter IT-Betrieb, meldet sich aus der Rufbereitschaft: Auf rw-srv01 gilt eine sudo-Regel für Nadia Brem aus der Datenbankverwaltung, die niemand bestellt hat. sudo heißt: einen Befehl mit den Rechten des Chefkontos root ausführen. Wer so eine Regel hat, darf mehr, als er soll.\n\nMicha schiebt dir die Tastatur hin. „Dein Fall. Ich schau zu.“ Du gehst vor wie bei der Kaffeekasse: erst sichern, dann reparieren. Sichere die Regel, die Dateirechte und den passenden Eintrag im Audit-Log. Danach kommen die Regel und das Programm rw-status unverändert in Quarantäne.",
       "tracks": [
         {
           "id": "rechte",
@@ -54,21 +54,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator, Fernwartung",
-          "detail": "",
+          "detail": "Sagt, er habe an dem Morgen nur Pakete und die hosts-Datei angefasst.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung",
-          "detail": "",
+          "detail": "Sagt, sie habe unter RW-1042 nur einen Lesezugriff auf das Archiv beantragt.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Geschäftsführerin",
-          "detail": "",
+          "detail": "Sagt, sie sei um 08:44 Uhr schon wieder abgemeldet gewesen.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -78,19 +78,19 @@
           "id": "sudo-zeile",
           "trackID": "rechte",
           "title": "Sichere die unerwartete sudo-Regel",
-          "detail": "Die Regel für jeden Fall: erst Belege sichern, dann reparieren. Wer vorher eingreift, verändert den Beweis.",
+          "detail": "Micha tippt zuerst selbst: cat /etc/sudoers/rw-fernwartung. Der Rechner antwortet „No such file or directory“. „Siehst du“, sagt er, „eine Fehlermeldung ist keine Strafe. Sie sagt dir, was nicht stimmt.“ Der Ordner heißt /etc/sudoers.d, mit .d am Ende. Sieh mit ls nach, was dort liegt, lies die Datei mit cat und leite sie dann mit > nach ~/belege/rechte-zeile.txt um. Erst sichern, dann reparieren.",
           "command": null,
           "hints": [
-            "Die Regeln für sudo liegen in Dateien unter /etc/sudoers.d. Eine davon nennt eine Person, die dort nichts zu suchen hat, und eine Änderungskennung steht gleich dabei.",
-            "Mit ls siehst du, welche Dateien im Ordner liegen, mit grep suchst du darin nach Text. Mit grep -B1 nimmst du die Zeile davor mit, und > schreibt das Ergebnis in eine Datei. Achtung: > überschreibt die Datei jedes Mal, >> hängt nur hinten an.",
-            "grep -B1 nadia /etc/sudoers.d/rw-fernwartung > ~/belege/rechte-zeile.txt"
+            "Die Regeln für sudo liegen als Dateien im Ordner /etc/sudoers.d. Der Befehl ls /etc/sudoers.d zeigt dir ihre Namen. Eine davon hat mit Fernwartung zu tun.",
+            "cat zeigt den Inhalt einer Datei: cat /etc/sudoers.d/rw-fernwartung. Die Zeile mit # ist ein Kommentar, darunter steht die Regel. Für den Beleg hängst du > und die Zieldatei an, wie bei der Kaffeekasse. Achtung: > überschreibt die Datei jedes Mal, >> hängt nur hinten an.",
+            "cat /etc/sudoers.d/rw-fernwartung > ~/belege/rechte-zeile.txt"
           ]
         },
         {
           "id": "kennung",
           "trackID": "rechte",
           "title": "Lies die Änderungskennung ab",
-          "detail": "Trag die Kennung unten ein. Sie steht in deinem Beleg und im Audit-Log.",
+          "detail": "In deinem Beleg steht über der Regel ein Kommentar mit einer Änderungskennung. Jede Änderung am Server bekommt so eine Nummer. Trag sie unten ein. Du brauchst sie gleich noch einmal für das Audit-Log.",
           "command": null,
           "hints": [
             "Die Kennung steht schon in deinem Beleg rechte-zeile.txt, gleich über der Regel. Sie beginnt mit RW-.",
@@ -102,19 +102,19 @@
           "id": "datei-metadaten",
           "trackID": "rechte",
           "title": "Sichere Besitzer, Rechte und Datum",
-          "detail": "Beide Dateien gehören in denselben Beleg, und zwar als echte Ausgabe von ls -l mit Dateiname, Besitzer, Rechten und Datum. Von Hand abgetippte Werte erkennt die Prüfung nicht.",
+          "detail": "Alex will wissen, wem die Dateien gehören und seit wann es sie gibt. Das kennst du schon: ls -l. Neu ist nur, dass du zwei Dateien auf einmal angibst, getrennt durch ein Leerzeichen: die Regel und das Programm /usr/local/bin/rw-status. Beide gehören in denselben Beleg rechte-metadaten.txt, als echte Ausgabe von ls -l. Abgetippte Werte erkennt die Prüfung nicht. Micha zeigt auf das s in den Rechten von rw-status: „Das ist ein Setuid-Bit. Das Programm läuft immer mit den Rechten seines Besitzers. Und der ist root.“",
           "command": null,
           "hints": [
-            "Besitzer, Rechte und Datum einer Datei zeigt ein einziger Befehl. Das Programm rw-status liegt irgendwo unter /usr/local; sein Setuid-Bit erkennst du an einem s in den Rechten.",
-            "ls -l zeigt Besitzer, Rechte und Datum, stat zeigt sie ausführlicher. Mit find /usr/local -perm -4000 findest du Dateien mit Setuid-Bit. Mit $( ) setzt du die Ausgabe eines Befehls in einen anderen ein. Willst du zwei Befehle nacheinander in dieselbe Datei schreiben, nimm beim zweiten >>, denn > würde die erste Ausgabe überschreiben.",
-            "ls -l /etc/sudoers.d/rw-fernwartung $(find /usr/local -perm -4000 -type f) > ~/belege/rechte-metadaten.txt"
+            "ls -l zeigt pro Datei eine Zeile: Rechte, Besitzer, Gruppe, Größe, Datum und Name. Du kannst mehrere Dateien hintereinander angeben.",
+            "Die zwei Dateien sind /etc/sudoers.d/rw-fernwartung und /usr/local/bin/rw-status. Leite die Ausgabe mit > nach ~/belege/rechte-metadaten.txt um. Für Fortgeschrittene: find /usr/local -perm -4000 findet alle Dateien mit Setuid-Bit.",
+            "ls -l /etc/sudoers.d/rw-fernwartung /usr/local/bin/rw-status > ~/belege/rechte-metadaten.txt"
           ]
         },
         {
           "id": "regel-weg",
           "trackID": "rechte",
           "title": "Nimm die fremde sudo-Regel aus dem Betrieb",
-          "detail": "Geprüft wird der Zustand: Die Regel darf nicht mehr gelten und die sudo-Konfiguration muss gültig bleiben.",
+          "detail": "Die Belege liegen in der Akte, jetzt darfst du eingreifen. mv verschiebt eine Datei: erst die Quelle, dann das Ziel. Weil /etc dem Konto root gehört, stellst du sudo davor. Für genau diesen Einsatz hat Alex dir das erlaubt. Die Regel soll aus dem Betrieb verschwinden, aber als Beweis in ~/quarantaene/ erhalten bleiben. Löschen wäre falsch. Geprüft wird der Zustand: Die Regel darf nicht mehr gelten und die sudo-Konfiguration muss gültig bleiben.",
           "command": null,
           "hints": [
             "Eine Regel in /etc/sudoers.d gilt, solange ihre Datei dort liegt. Sie muss aus dem Ordner verschwinden, soll aber als Beweis erhalten bleiben. Hol sie dir in deine Quarantäne.",
@@ -126,7 +126,7 @@
           "id": "status-weg",
           "trackID": "rechte",
           "title": "Stelle rw-status unter Quarantäne",
-          "detail": "Ordne die Akte: Verschiebe rw-status unverändert in ~/quarantaene/. Kopieren genügt nicht, das Original muss aus /usr/local/bin verschwinden.",
+          "detail": "Dasselbe noch einmal für das Programm rw-status aus /usr/local/bin. Verschiebe es unverändert nach ~/quarantaene/. Kopieren genügt nicht, das Original muss dort verschwinden.",
           "command": null,
           "hints": [
             "Das Programm liegt irgendwo unter /usr/local. Es soll genau so, wie es ist, in deine Quarantäne wandern, also verschoben und nicht kopiert.",
@@ -138,7 +138,7 @@
           "id": "audit-zeile",
           "trackID": "log",
           "title": "Sichere die passende Audit-Zeile",
-          "detail": "Die ganze Zeile muss unverändert in der Datei stehen, so wie sie im Log steht, ohne eigene Kürzungen oder Ergänzungen.",
+          "detail": "Eine Frage ist noch offen: Wer hat die Regel eingespielt? Dass sie für Nadia gilt, heißt nicht, dass Nadia sie angelegt hat. Das Audit-Log /var/log/rechenwerk-audit.log schreibt bei jeder Änderung mit, wer es war. Such mit grep die Zeile, die den Ordner sudoers.d nennt, und sichere sie unverändert als log-zeile.txt, ohne eigene Kürzungen oder Ergänzungen.",
           "command": null,
           "hints": [
             "Das Log ist eine Textdatei. Jede Zeile nennt Zeit, Person, Aktion, Änderungskennung (change=) und Ziel (target=).",
@@ -154,19 +154,19 @@
         "id": "sudo-zeile",
         "trackID": "rechte",
         "title": "Sichere die unerwartete sudo-Regel",
-        "detail": "Die Regel für jeden Fall: erst Belege sichern, dann reparieren. Wer vorher eingreift, verändert den Beweis.",
+        "detail": "Micha tippt zuerst selbst: cat /etc/sudoers/rw-fernwartung. Der Rechner antwortet „No such file or directory“. „Siehst du“, sagt er, „eine Fehlermeldung ist keine Strafe. Sie sagt dir, was nicht stimmt.“ Der Ordner heißt /etc/sudoers.d, mit .d am Ende. Sieh mit ls nach, was dort liegt, lies die Datei mit cat und leite sie dann mit > nach ~/belege/rechte-zeile.txt um. Erst sichern, dann reparieren.",
         "command": null,
         "hints": [
-          "Die Regeln für sudo liegen in Dateien unter /etc/sudoers.d. Eine davon nennt eine Person, die dort nichts zu suchen hat, und eine Änderungskennung steht gleich dabei.",
-          "Mit ls siehst du, welche Dateien im Ordner liegen, mit grep suchst du darin nach Text. Mit grep -B1 nimmst du die Zeile davor mit, und > schreibt das Ergebnis in eine Datei. Achtung: > überschreibt die Datei jedes Mal, >> hängt nur hinten an.",
-          "grep -B1 nadia /etc/sudoers.d/rw-fernwartung > ~/belege/rechte-zeile.txt"
+          "Die Regeln für sudo liegen als Dateien im Ordner /etc/sudoers.d. Der Befehl ls /etc/sudoers.d zeigt dir ihre Namen. Eine davon hat mit Fernwartung zu tun.",
+          "cat zeigt den Inhalt einer Datei: cat /etc/sudoers.d/rw-fernwartung. Die Zeile mit # ist ein Kommentar, darunter steht die Regel. Für den Beleg hängst du > und die Zieldatei an, wie bei der Kaffeekasse. Achtung: > überschreibt die Datei jedes Mal, >> hängt nur hinten an.",
+          "cat /etc/sudoers.d/rw-fernwartung > ~/belege/rechte-zeile.txt"
         ]
       },
       {
         "id": "kennung",
         "trackID": "rechte",
         "title": "Lies die Änderungskennung ab",
-        "detail": "Trag die Kennung unten ein. Sie steht in deinem Beleg und im Audit-Log.",
+        "detail": "In deinem Beleg steht über der Regel ein Kommentar mit einer Änderungskennung. Jede Änderung am Server bekommt so eine Nummer. Trag sie unten ein. Du brauchst sie gleich noch einmal für das Audit-Log.",
         "command": null,
         "hints": [
           "Die Kennung steht schon in deinem Beleg rechte-zeile.txt, gleich über der Regel. Sie beginnt mit RW-.",
@@ -178,19 +178,19 @@
         "id": "datei-metadaten",
         "trackID": "rechte",
         "title": "Sichere Besitzer, Rechte und Datum",
-        "detail": "Beide Dateien gehören in denselben Beleg, und zwar als echte Ausgabe von ls -l mit Dateiname, Besitzer, Rechten und Datum. Von Hand abgetippte Werte erkennt die Prüfung nicht.",
+        "detail": "Alex will wissen, wem die Dateien gehören und seit wann es sie gibt. Das kennst du schon: ls -l. Neu ist nur, dass du zwei Dateien auf einmal angibst, getrennt durch ein Leerzeichen: die Regel und das Programm /usr/local/bin/rw-status. Beide gehören in denselben Beleg rechte-metadaten.txt, als echte Ausgabe von ls -l. Abgetippte Werte erkennt die Prüfung nicht. Micha zeigt auf das s in den Rechten von rw-status: „Das ist ein Setuid-Bit. Das Programm läuft immer mit den Rechten seines Besitzers. Und der ist root.“",
         "command": null,
         "hints": [
-          "Besitzer, Rechte und Datum einer Datei zeigt ein einziger Befehl. Das Programm rw-status liegt irgendwo unter /usr/local; sein Setuid-Bit erkennst du an einem s in den Rechten.",
-          "ls -l zeigt Besitzer, Rechte und Datum, stat zeigt sie ausführlicher. Mit find /usr/local -perm -4000 findest du Dateien mit Setuid-Bit. Mit $( ) setzt du die Ausgabe eines Befehls in einen anderen ein. Willst du zwei Befehle nacheinander in dieselbe Datei schreiben, nimm beim zweiten >>, denn > würde die erste Ausgabe überschreiben.",
-          "ls -l /etc/sudoers.d/rw-fernwartung $(find /usr/local -perm -4000 -type f) > ~/belege/rechte-metadaten.txt"
+          "ls -l zeigt pro Datei eine Zeile: Rechte, Besitzer, Gruppe, Größe, Datum und Name. Du kannst mehrere Dateien hintereinander angeben.",
+          "Die zwei Dateien sind /etc/sudoers.d/rw-fernwartung und /usr/local/bin/rw-status. Leite die Ausgabe mit > nach ~/belege/rechte-metadaten.txt um. Für Fortgeschrittene: find /usr/local -perm -4000 findet alle Dateien mit Setuid-Bit.",
+          "ls -l /etc/sudoers.d/rw-fernwartung /usr/local/bin/rw-status > ~/belege/rechte-metadaten.txt"
         ]
       },
       {
         "id": "regel-weg",
         "trackID": "rechte",
         "title": "Nimm die fremde sudo-Regel aus dem Betrieb",
-        "detail": "Geprüft wird der Zustand: Die Regel darf nicht mehr gelten und die sudo-Konfiguration muss gültig bleiben.",
+        "detail": "Die Belege liegen in der Akte, jetzt darfst du eingreifen. mv verschiebt eine Datei: erst die Quelle, dann das Ziel. Weil /etc dem Konto root gehört, stellst du sudo davor. Für genau diesen Einsatz hat Alex dir das erlaubt. Die Regel soll aus dem Betrieb verschwinden, aber als Beweis in ~/quarantaene/ erhalten bleiben. Löschen wäre falsch. Geprüft wird der Zustand: Die Regel darf nicht mehr gelten und die sudo-Konfiguration muss gültig bleiben.",
         "command": null,
         "hints": [
           "Eine Regel in /etc/sudoers.d gilt, solange ihre Datei dort liegt. Sie muss aus dem Ordner verschwinden, soll aber als Beweis erhalten bleiben. Hol sie dir in deine Quarantäne.",
@@ -202,7 +202,7 @@
         "id": "status-weg",
         "trackID": "rechte",
         "title": "Stelle rw-status unter Quarantäne",
-        "detail": "Ordne die Akte: Verschiebe rw-status unverändert in ~/quarantaene/. Kopieren genügt nicht, das Original muss aus /usr/local/bin verschwinden.",
+        "detail": "Dasselbe noch einmal für das Programm rw-status aus /usr/local/bin. Verschiebe es unverändert nach ~/quarantaene/. Kopieren genügt nicht, das Original muss dort verschwinden.",
         "command": null,
         "hints": [
           "Das Programm liegt irgendwo unter /usr/local. Es soll genau so, wie es ist, in deine Quarantäne wandern, also verschoben und nicht kopiert.",
@@ -214,7 +214,7 @@
         "id": "audit-zeile",
         "trackID": "log",
         "title": "Sichere die passende Audit-Zeile",
-        "detail": "Die ganze Zeile muss unverändert in der Datei stehen, so wie sie im Log steht, ohne eigene Kürzungen oder Ergänzungen.",
+        "detail": "Eine Frage ist noch offen: Wer hat die Regel eingespielt? Dass sie für Nadia gilt, heißt nicht, dass Nadia sie angelegt hat. Das Audit-Log /var/log/rechenwerk-audit.log schreibt bei jeder Änderung mit, wer es war. Such mit grep die Zeile, die den Ordner sudoers.d nennt, und sichere sie unverändert als log-zeile.txt, ohne eigene Kürzungen oder Ergänzungen.",
         "command": null,
         "hints": [
           "Das Log ist eine Textdatei. Jede Zeile nennt Zeit, Person, Aktion, Änderungskennung (change=) und Ziel (target=).",
@@ -259,7 +259,7 @@
       "rechte-zeile"
     ],
     "minimumEvidence": 2,
-    "resolution": "Das passt zusammen: Die Regel trägt die Kennung RW-1042, und das Audit-Log zeigt, wer sie unter dieser Kennung eingespielt hat. Das war Timo. Dass die Datei root gehört, hätte allein nichts bewiesen. Erst Regel und Logzeile zusammen tragen den Vorwurf.",
+    "resolution": "Das passt zusammen: Die Regel trägt die Kennung RW-1042, und das Audit-Log zeigt, wer sie unter dieser Kennung eingespielt hat. Das war Timo. Dass die Datei root gehört, hätte allein nichts bewiesen. Erst Regel und Logzeile zusammen tragen den Vorwurf. Micha liest die Logzeile zweimal. „Timo also. Der hat mir damals gezeigt, wie man Regeln einspielt.“ Am Funk bleibt es kurz still. Dann Alex: „Weiter. Da ist noch mehr.“",
     "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Wem die Regel gilt oder wem die Datei gehört, sagt nicht, wer die Änderung veranlasst hat. Such die Person, die das Audit-Log unter der Kennung der Regel nennt.",
     "insufficientEvidence": "Die Person könnte stimmen, aber die Begründung trägt noch nicht. Eine Regel allein nennt keine Person. Du brauchst Belege aus beiden Spuren: Was in den Rechten steht und was das Log dazu sagt."
   },
@@ -271,7 +271,7 @@
       "caseTitle": "Der Wiedergänger",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Der Lagerabgleich kehrt zurück, wenn man ihn beendet. Sichere den laufenden Prozess und seinen Starter. Ein Foto vom Wartungszettel hilft dir, die richtige Änderung im Journal zuzuordnen.",
+      "briefing": "23:30 Uhr. Auf Michas zweitem Monitor steht seit einer Stunde dieselbe Zeile: Der Lagerabgleich rw-abgleich läuft, obwohl er abgeschaltet sein soll. Micha beendet ihn, lehnt sich zurück, und eine Minute später ist er wieder da. „Der Wiedergänger“, murmelt er. „Den jag ich seit April.“ Beim dritten Versuch fallen ihm die Augen zu.\n\nAlex meldet sich am Funk. „Lass ihn schlafen und sieh dir das an. Ein Programm, das gerade läuft, heißt Prozess. Wenn einer immer wiederkommt, startet ihn jemand neu.“ Sichere zuerst den laufenden Prozess und seinen Starter, erst dann greifst du ein.\n\nAm Rack klebt ein Wartungszettel in fremder Handschrift. Micha hat ihn fotografiert. Die Kennung darauf führt dich im Wartungsjournal zu der Person, die den Starter eingetragen hat.",
       "tracks": [
         {
           "id": "prozess",
@@ -309,21 +309,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator, pflegt die Cron-Listen",
-          "detail": "",
+          "detail": "Sagt, er habe an dem Vormittag nur die Cron-Listen aufgeräumt.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung, Lagerabgleich",
-          "detail": "",
+          "detail": "Sagt, der Abgleich sei ihr Programm und laufe seit Jahren so.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Geschäftsführerin",
-          "detail": "",
+          "detail": "Sagt, sie habe eine Uhrzeit korrigiert, mehr nicht.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -333,7 +333,7 @@
           "id": "prozess-zeile",
           "trackID": "prozess",
           "title": "Sichere die Prozesszeile und ihren Starter",
-          "detail": "Schritt 1: Sichere die Zeile des Prozesses rw-abgleich und die Zeile des Dienstes, der Prozesse zeitgesteuert startet, als ~/belege/prozess-zeile.txt. Tu das, bevor du eingreifst: Danach ist der Prozess weg.",
+          "detail": "ps zeigt alle laufenden Prozesse mit Nummer, Konto und Befehl. Das sind viele Zeilen. Mit dem senkrechten Strich | reichst du die Ausgabe an grep weiter, das nur die passenden Zeilen durchlässt. Der Strich heißt Pipe. In den Beleg ~/belege/prozess-zeile.txt gehören zwei Zeilen: die von rw-abgleich und die von crond. crond ist der Dienst, der Aufgaben nach Zeitplan startet. Sichere beides, bevor du eingreifst. Danach ist der Prozess weg.",
           "command": null,
           "hints": [
             "Laufende Prozesse listet ein einziger Befehl. Zeitgesteuerte Aufgaben erledigt der Dienst cron; sein Prozess heißt crond.",
@@ -345,7 +345,7 @@
           "id": "wiedergaenger",
           "trackID": "prozess",
           "title": "Beende den Wiedergänger endgültig",
-          "detail": "Sorge dafür, dass rw-abgleich nicht mehr läuft und auch nicht wiederkommt. Geprüft wird der Zustand, nicht der Weg.",
+          "detail": "Jetzt darfst du eingreifen. Wer den Prozess nur beendet, sieht ihn in einer Minute wieder. So ging es Micha. Entferne zuerst den Zeitplan, der ihn startet, und beende ihn dann. Der Zeitplan gehört dem Dienstkonto abgleich, deshalb brauchst du sudo. Geprüft wird der Zustand, nicht der Weg: rw-abgleich läuft nicht mehr und kommt auch nicht wieder.",
           "command": null,
           "hints": [
             "Wer den Prozess immer wieder startet, steht in der Cron-Liste des Dienstkontos. Ohne sudo kommst du an sie nicht heran.",
@@ -367,7 +367,7 @@
           "id": "wartung-zeile",
           "trackID": "zettel",
           "title": "Sichere die Journalzeile zur Kennung",
-          "detail": "Sichere genau die Zeile, die zur Kennung vom Zettel gehört, als ~/belege/wartung-zeile.txt. Andere Cron-Änderungen gehören nicht in den Beleg.",
+          "detail": "Micha wacht auf, sieht die leere Prozessliste und reibt sich die Augen. „Weg? Wie hast du das gemacht?“ Zeig ihm auch, wer es war. Im Wartungsjournal haben an dem Tag mehrere Leute am Zeitplan gearbeitet. Nur die Kennung vom Zettel trennt die Einträge. Sichere genau diese eine Zeile als ~/belege/wartung-zeile.txt. Andere Cron-Änderungen gehören nicht in den Beleg.",
           "command": null,
           "hints": [
             "Das Journal ist eine Textdatei. Jede Zeile nennt Zeit, Person, Aktion, Änderungskennung (change=) und Ziel (target=).",
@@ -383,7 +383,7 @@
         "id": "prozess-zeile",
         "trackID": "prozess",
         "title": "Sichere die Prozesszeile und ihren Starter",
-        "detail": "Schritt 1: Sichere die Zeile des Prozesses rw-abgleich und die Zeile des Dienstes, der Prozesse zeitgesteuert startet, als ~/belege/prozess-zeile.txt. Tu das, bevor du eingreifst: Danach ist der Prozess weg.",
+        "detail": "ps zeigt alle laufenden Prozesse mit Nummer, Konto und Befehl. Das sind viele Zeilen. Mit dem senkrechten Strich | reichst du die Ausgabe an grep weiter, das nur die passenden Zeilen durchlässt. Der Strich heißt Pipe. In den Beleg ~/belege/prozess-zeile.txt gehören zwei Zeilen: die von rw-abgleich und die von crond. crond ist der Dienst, der Aufgaben nach Zeitplan startet. Sichere beides, bevor du eingreifst. Danach ist der Prozess weg.",
         "command": null,
         "hints": [
           "Laufende Prozesse listet ein einziger Befehl. Zeitgesteuerte Aufgaben erledigt der Dienst cron; sein Prozess heißt crond.",
@@ -395,7 +395,7 @@
         "id": "wiedergaenger",
         "trackID": "prozess",
         "title": "Beende den Wiedergänger endgültig",
-        "detail": "Sorge dafür, dass rw-abgleich nicht mehr läuft und auch nicht wiederkommt. Geprüft wird der Zustand, nicht der Weg.",
+        "detail": "Jetzt darfst du eingreifen. Wer den Prozess nur beendet, sieht ihn in einer Minute wieder. So ging es Micha. Entferne zuerst den Zeitplan, der ihn startet, und beende ihn dann. Der Zeitplan gehört dem Dienstkonto abgleich, deshalb brauchst du sudo. Geprüft wird der Zustand, nicht der Weg: rw-abgleich läuft nicht mehr und kommt auch nicht wieder.",
         "command": null,
         "hints": [
           "Wer den Prozess immer wieder startet, steht in der Cron-Liste des Dienstkontos. Ohne sudo kommst du an sie nicht heran.",
@@ -417,7 +417,7 @@
         "id": "wartung-zeile",
         "trackID": "zettel",
         "title": "Sichere die Journalzeile zur Kennung",
-        "detail": "Sichere genau die Zeile, die zur Kennung vom Zettel gehört, als ~/belege/wartung-zeile.txt. Andere Cron-Änderungen gehören nicht in den Beleg.",
+        "detail": "Micha wacht auf, sieht die leere Prozessliste und reibt sich die Augen. „Weg? Wie hast du das gemacht?“ Zeig ihm auch, wer es war. Im Wartungsjournal haben an dem Tag mehrere Leute am Zeitplan gearbeitet. Nur die Kennung vom Zettel trennt die Einträge. Sichere genau diese eine Zeile als ~/belege/wartung-zeile.txt. Andere Cron-Änderungen gehören nicht in den Beleg.",
         "command": null,
         "hints": [
           "Das Journal ist eine Textdatei. Jede Zeile nennt Zeit, Person, Aktion, Änderungskennung (change=) und Ziel (target=).",
@@ -453,7 +453,7 @@
       "wartung-zeile"
     ],
     "minimumEvidence": 2,
-    "resolution": "Das passt zusammen: Der Zettel nennt RW-2122 für den Wächter, und das Wartungsjournal zeigt, wer diese Änderung eingetragen hat. Das war Nadia. Dass Timo und Margit ebenfalls am Cron gearbeitet haben, beweist nichts. Erst die Kennung vom Zettel trennt die Einträge.",
+    "resolution": "Das passt zusammen: Der Zettel nennt RW-2122 für den Wächter, und das Wartungsjournal zeigt, wer diese Änderung eingetragen hat. Das war Nadia. Dass Timo und Margit ebenfalls am Cron gearbeitet haben, beweist nichts. Erst die Kennung vom Zettel trennt die Einträge. Micha starrt auf den Namen. „Nadia? Die baut doch keinen Wächter ein, nur um mich zu ärgern.“ Er hat recht. Wer so etwas einträgt, will, dass etwas weiterläuft. Oder dass die Nachtschicht beschäftigt ist.",
     "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Dass jemand am Cron gearbeitet hat, ist noch kein Beweis. Such die Person, die das Journal unter der Kennung vom Zettel nennt.",
     "insufficientEvidence": "Die Person könnte stimmen, aber die Begründung trägt noch nicht. Ein Prozess allein nennt keine Person. Du brauchst Belege aus beiden Spuren: Was auf dem Server läuft und was auf dem Zettel steht."
   },
@@ -465,7 +465,7 @@
       "caseTitle": "Die Loglücke",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Im Anmeldelog fehlt ein Stück der Nacht. Die weitergeleitete Kopie enthält die fehlenden Zeilen. Finde den Zeitraum, sichere die Zeilen und verschiebe das Löschskript unverändert in Quarantäne.",
+      "briefing": "00:45 Uhr. Alex klingt leiser als sonst. „Ich hab mir das Anmeldelog vom 18. April angesehen. Da fehlt ein Stück der Nacht. Jemand hat es herausgeschnitten.“ Micha hört auf, in seinem Kaffee zu rühren. Der 18. April war seine Schicht.\n\nDas Log wird laufend in einen zweiten Ordner gespiegelt, und die Kopie ist vollständig. Vergleiche beide Dateien, finde den Zeitraum, sichere die fehlenden Zeilen und zähle, welches Konto darin wie oft vorkommt. Das Skript, mit dem geschnitten wurde, kommt unverändert in Quarantäne.",
       "tracks": [
         {
           "id": "luecke",
@@ -486,7 +486,7 @@
           "title": "Sichere die Häufigkeit je Konto",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "In den fehlenden Zeilen kommt Nadia am häufigsten vor, vor Margit und Timo."
+          "hint": "In den fehlenden Zeilen kommt Nadia am häufigsten vor, vor Margit, Micha und Timo."
         },
         {
           "id": "luecke-zeilen",
@@ -503,21 +503,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator, richtete die Logweiterleitung ein",
-          "detail": "",
+          "detail": "Sagt, er habe in der Nacht nur die Backups laufen lassen.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung, Fernwartung",
-          "detail": "",
+          "detail": "Sagt, sie habe geschlafen und sich gar nicht angemeldet.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Geschäftsführerin, kennt alle Passwörter",
-          "detail": "",
+          "detail": "Sagt, sie habe kurz nach vier nur ihre Jacke geholt.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -527,7 +527,7 @@
           "id": "zeitraum",
           "trackID": "luecke",
           "title": "Lies ab, wann Zeilen fehlen",
-          "detail": "Schritt 1: Vergleiche Log und Kopie und trag unten ein, wann die erste und wann die letzte fehlende Zeile steht.",
+          "detail": "diff vergleicht zwei Dateien Zeile für Zeile und zeigt nur die Unterschiede. Zeilen, die nur in der zweiten Datei stehen, beginnen mit >. Vergleiche das Log /var/log/rechenwerk-auth.log mit seiner Kopie unter /srv/rechenwerk/log-spiegel/ und trag unten ein, wann die erste und wann die letzte fehlende Zeile steht. Die Uhrzeit steht in jeder Zeile hinter dem T.",
           "command": null,
           "hints": [
             "Das Log und seine Kopie sind fast gleich. Such die Zeilen, die nur in der Kopie stehen, und lies die Uhrzeit der ersten und der letzten.",
@@ -539,7 +539,7 @@
           "id": "luecke-zeilen",
           "trackID": "luecke",
           "title": "Sichere die fehlenden Zeilen",
-          "detail": "Sichere genau die Zeilen, die nur in der Kopie stehen, unverändert als ~/belege/luecke-zeilen.txt. Ein Beleg ist die echte Ausgabe eines Befehls, in die Datei umgeleitet. Abgetippter Text zählt nicht.",
+          "detail": "Sichere genau die Zeilen, die nur in der Kopie stehen, unverändert als ~/belege/luecke-zeilen.txt. Die Ausgabe von diff darfst du direkt umleiten, das Zeichen > am Zeilenanfang stört die Prüfung nicht. Ein Beleg ist die echte Ausgabe eines Befehls. Abgetippter Text zählt nicht.",
           "command": null,
           "hints": [
             "Du hast die fehlenden Zeilen schon gesehen. Jetzt gehören genau sie, und nur sie, unverändert in den Beleg.",
@@ -551,7 +551,7 @@
           "id": "konten-zaehlung",
           "trackID": "zaehlung",
           "title": "Sichere die Häufigkeit je Konto",
-          "detail": "Gezählt werden nur die fehlenden Zeilen, nicht das ganze Log.",
+          "detail": "Jetzt wird gezählt, und zwar nur in den fehlenden Zeilen, nicht im ganzen Log. Das Konto steht in jeder Zeile an zweiter Stelle. Du baust eine Kette aus kleinen Befehlen, verbunden mit der Pipe |: fehlende Zeilen holen, zweite Spalte herausschneiden, sortieren, zählen. Sichere das Ergebnis als ~/belege/konten-zaehlung.txt. Micha liest über deine Schulter mit. Bei einem der Namen wird er still.",
           "command": null,
           "hints": [
             "Das Konto steht in jeder Zeile an zweiter Stelle. Hol erst die fehlenden Zeilen, dann die zweite Spalte, dann zähl.",
@@ -579,7 +579,7 @@
         "id": "zeitraum",
         "trackID": "luecke",
         "title": "Lies ab, wann Zeilen fehlen",
-        "detail": "Schritt 1: Vergleiche Log und Kopie und trag unten ein, wann die erste und wann die letzte fehlende Zeile steht.",
+        "detail": "diff vergleicht zwei Dateien Zeile für Zeile und zeigt nur die Unterschiede. Zeilen, die nur in der zweiten Datei stehen, beginnen mit >. Vergleiche das Log /var/log/rechenwerk-auth.log mit seiner Kopie unter /srv/rechenwerk/log-spiegel/ und trag unten ein, wann die erste und wann die letzte fehlende Zeile steht. Die Uhrzeit steht in jeder Zeile hinter dem T.",
         "command": null,
         "hints": [
           "Das Log und seine Kopie sind fast gleich. Such die Zeilen, die nur in der Kopie stehen, und lies die Uhrzeit der ersten und der letzten.",
@@ -591,7 +591,7 @@
         "id": "luecke-zeilen",
         "trackID": "luecke",
         "title": "Sichere die fehlenden Zeilen",
-        "detail": "Sichere genau die Zeilen, die nur in der Kopie stehen, unverändert als ~/belege/luecke-zeilen.txt. Ein Beleg ist die echte Ausgabe eines Befehls, in die Datei umgeleitet. Abgetippter Text zählt nicht.",
+        "detail": "Sichere genau die Zeilen, die nur in der Kopie stehen, unverändert als ~/belege/luecke-zeilen.txt. Die Ausgabe von diff darfst du direkt umleiten, das Zeichen > am Zeilenanfang stört die Prüfung nicht. Ein Beleg ist die echte Ausgabe eines Befehls. Abgetippter Text zählt nicht.",
         "command": null,
         "hints": [
           "Du hast die fehlenden Zeilen schon gesehen. Jetzt gehören genau sie, und nur sie, unverändert in den Beleg.",
@@ -603,7 +603,7 @@
         "id": "konten-zaehlung",
         "trackID": "zaehlung",
         "title": "Sichere die Häufigkeit je Konto",
-        "detail": "Gezählt werden nur die fehlenden Zeilen, nicht das ganze Log.",
+        "detail": "Jetzt wird gezählt, und zwar nur in den fehlenden Zeilen, nicht im ganzen Log. Das Konto steht in jeder Zeile an zweiter Stelle. Du baust eine Kette aus kleinen Befehlen, verbunden mit der Pipe |: fehlende Zeilen holen, zweite Spalte herausschneiden, sortieren, zählen. Sichere das Ergebnis als ~/belege/konten-zaehlung.txt. Micha liest über deine Schulter mit. Bei einem der Namen wird er still.",
         "command": null,
         "hints": [
           "Das Konto steht in jeder Zeile an zweiter Stelle. Hol erst die fehlenden Zeilen, dann die zweite Spalte, dann zähl.",
@@ -624,7 +624,7 @@
         ]
       }
     ],
-    "setup": "set -eu\nexport LC_ALL=C\nfehler() { echo \"Staffel 2, Episode 3: $1\" >&2; exit 1; }\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nif [ ! -d '/home/azubi/belege' ] || [ -L '/home/azubi/belege' ]; then fehler 'Der Belegordner fehlt.'; fi\nfor p in /srv/rechenwerk '/srv/rechenwerk/log-spiegel' '/srv/rechenwerk/wartung' '/srv/rechenwerk/wartung/bin' '/srv/rechenwerk/wartung/archiv'; do\n  if [ -L \"$p\" ] || { [ -e \"$p\" ] && [ ! -d \"$p\" ]; }; then fehler 'Ein Ordner der Episode ist belegt.'; fi\ndone\nfor p in '/var/log/rechenwerk-auth.log' '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'; do\n  if [ -L \"$p\" ] || [ -d \"$p\" ]; then fehler 'Eine Logdatei der Episode ist belegt.'; fi\ndone\nfor id in luecke-zeilen konten-zaehlung; do\n  rm -f -- \"/home/azubi/belege/$id.txt\"\n  if [ -e \"/home/azubi/belege/$id.txt\" ] || [ -L \"/home/azubi/belege/$id.txt\" ]; then fehler \"$id.txt ist belegt.\"; fi\ndone\nkonto() {\n  if id \"$2\" >/dev/null 2>&1; then return 0; fi\n  adduser -D -H -u \"$1\" -h \"/home/$2\" -s /sbin/nologin -g \"$3\" \"$2\"\n}\nkonto 1101 timo 'Timo Kessler'\nkonto 1102 nadia 'Nadia Brem'\nkonto 1103 margit 'Margit Ostwind'\nprintf '%s' '#!/bin/sh\n# logkuerzen.sh: schneidet einen Zeitraum aus dem Anmeldelog (fiktive Uebungsdaten)\n# Aenderung RW-1051, Aufruf: logkuerzen.sh VON BIS\necho '\\''Uebungsdatei: tut nichts.'\\''\nexit 0\n' > \"$tmp/s0\"\nprintf '%s' '#!/bin/sh\n# backup.sh: sichert die Daten nachts (fiktive Uebungsdaten)\necho '\\''Uebungsdatei: tut nichts.'\\''\nexit 0\n' > \"$tmp/s1\"\nprintf '%s' '#!/bin/sh\n# logrotate-woechentlich.sh: rotiert die Logs am Sonntag (fiktive Uebungsdaten)\necho '\\''Uebungsdatei: tut nichts.'\\''\nexit 0\n' > \"$tmp/s2\"\nif [ -d '/srv/rechenwerk/wartung/bin/logkuerzen.sh' ] && [ ! -L '/srv/rechenwerk/wartung/bin/logkuerzen.sh' ]; then fehler 'Ein Skriptname ist belegt.'; fi\nif [ -d '/srv/rechenwerk/wartung/bin/backup.sh' ] && [ ! -L '/srv/rechenwerk/wartung/bin/backup.sh' ]; then fehler 'Ein Skriptname ist belegt.'; fi\nif [ -d '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh' ] && [ ! -L '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh' ]; then fehler 'Ein Skriptname ist belegt.'; fi\nq='/home/azubi/quarantaene'\nif [ -d \"$q\" ] && [ ! -L \"$q\" ]; then\n  for p in \"$q\"/*; do\n    [ -f \"$p\" ] && [ ! -L \"$p\" ] || continue\n    for s in \"$tmp/s0\" \"$tmp/s1\" \"$tmp/s2\"; do\n      if cmp -s \"$p\" \"$s\"; then rm -f -- \"$p\"; fi\n    done\n  done\nfi\ninstall -d -o root -g root -m 0755 /srv/rechenwerk '/srv/rechenwerk/log-spiegel' '/srv/rechenwerk/wartung' '/srv/rechenwerk/wartung/archiv'\ninstall -d -o azubi -g azubi -m 0755 '/srv/rechenwerk/wartung/bin'\nrm -f -- '/srv/rechenwerk/wartung/bin/logkuerzen.sh'\ninstall -o nadia -g nadia -m 0755 \"$tmp/s0\" '/srv/rechenwerk/wartung/bin/logkuerzen.sh'\ntouch -d '2026-04-16 21:10:00 UTC' '/srv/rechenwerk/wartung/bin/logkuerzen.sh'\ninstall -o root -g root -m 0644 \"$tmp/s0\" '/srv/rechenwerk/wartung/archiv/logkuerzen.sh.sicherung'\nrm -f -- '/srv/rechenwerk/wartung/bin/backup.sh'\ninstall -o timo -g timo -m 0755 \"$tmp/s1\" '/srv/rechenwerk/wartung/bin/backup.sh'\ntouch -d '2026-04-16 21:10:00 UTC' '/srv/rechenwerk/wartung/bin/backup.sh'\ninstall -o root -g root -m 0644 \"$tmp/s1\" '/srv/rechenwerk/wartung/archiv/backup.sh.sicherung'\nrm -f -- '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh'\ninstall -o timo -g timo -m 0755 \"$tmp/s2\" '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh'\ntouch -d '2026-04-16 21:10:00 UTC' '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh'\ninstall -o root -g root -m 0644 \"$tmp/s2\" '/srv/rechenwerk/wartung/archiv/logrotate-woechentlich.sh.sicherung'\nprintf '%s\\n' '2026-04-17T22:41:06Z margit logout result=ok' '2026-04-17T23:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-17T23:42:55Z timo login result=ok src=konsole' '2026-04-18T00:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T00:19:37Z timo edit-config change=RW-1048 target=/etc/hosts' '2026-04-18T00:48:19Z timo logout result=ok' '2026-04-18T01:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T01:20:36Z timo cron-rotate result=ok target=/var/log' '2026-04-18T01:44:19Z timo login result=ok src=konsole' '2026-04-18T01:52:08Z timo edit-config change=RW-1049 target=/etc/rechenwerk/log.conf' '2026-04-18T02:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T02:07:51Z timo logout result=ok' '2026-04-18T04:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T05:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:12:40Z timo login result=ok src=konsole' '2026-04-18T06:25:17Z timo logout result=ok' > \"$tmp/log\"\nprintf '%s\\n' '2026-04-17T22:41:06Z margit logout result=ok' '2026-04-17T23:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-17T23:42:55Z timo login result=ok src=konsole' '2026-04-18T00:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T00:19:37Z timo edit-config change=RW-1048 target=/etc/hosts' '2026-04-18T00:48:19Z timo logout result=ok' '2026-04-18T01:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T01:20:36Z timo cron-rotate result=ok target=/var/log' '2026-04-18T01:44:19Z timo login result=ok src=konsole' '2026-04-18T01:52:08Z timo edit-config change=RW-1049 target=/etc/rechenwerk/log.conf' '2026-04-18T02:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T02:07:51Z timo logout result=ok' '2026-04-18T02:14:21Z nadia login result=ok src=fernwartung' '2026-04-18T02:16:48Z margit login result=ok src=konsole' '2026-04-18T02:19:05Z margit logout result=ok' '2026-04-18T02:21:37Z nadia run-script change=RW-1051 target=/srv/rechenwerk/wartung/bin/logkuerzen.sh' '2026-04-18T02:48:10Z nadia list-files change=RW-1051 target=/srv/rechenwerk/backup' '2026-04-18T03:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T03:09:26Z nadia logout result=ok' '2026-04-18T04:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T05:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:12:40Z timo login result=ok src=konsole' '2026-04-18T06:25:17Z timo logout result=ok' > \"$tmp/kopie\"\ninstall -o root -g root -m 0644 \"$tmp/log\" '/var/log/rechenwerk-auth.log'\ntouch -d '2026-04-18 06:30:00 UTC' '/var/log/rechenwerk-auth.log'\ninstall -o root -g root -m 0644 \"$tmp/kopie\" '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'\ntouch -d '2026-04-18 06:30:00 UTC' '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'\n[ \"$(stat -c '%U:%G:%a' '/var/log/rechenwerk-auth.log')\" = root:root:644 ] || fehler 'Das Log hat falsche Rechte.'\n[ \"$(stat -c '%U:%G:%a' '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log')\" = root:root:644 ] || fehler 'Die Kopie hat falsche Rechte.'\n[ \"$(stat -c '%U:%G:%a' '/srv/rechenwerk/wartung/bin/logkuerzen.sh')\" = nadia:nadia:755 ] || fehler 'Das Skript hat falsche Rechte.'\n[ \"$(stat -c '%U:%G:%a' '/srv/rechenwerk/wartung/bin')\" = azubi:azubi:755 ] || fehler 'Der Skriptordner hat falsche Rechte.'\n[ \"$(stat -c %y '/var/log/rechenwerk-auth.log' | cut -c1-19)\" = '2026-04-18 06:30:00' ] || fehler 'Die Zeit des Logs stimmt nicht.'\nexit 0\n",
+    "setup": "set -eu\nexport LC_ALL=C\nfehler() { echo \"Staffel 2, Episode 3: $1\" >&2; exit 1; }\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nif [ ! -d '/home/azubi/belege' ] || [ -L '/home/azubi/belege' ]; then fehler 'Der Belegordner fehlt.'; fi\nfor p in /srv/rechenwerk '/srv/rechenwerk/log-spiegel' '/srv/rechenwerk/wartung' '/srv/rechenwerk/wartung/bin' '/srv/rechenwerk/wartung/archiv'; do\n  if [ -L \"$p\" ] || { [ -e \"$p\" ] && [ ! -d \"$p\" ]; }; then fehler 'Ein Ordner der Episode ist belegt.'; fi\ndone\nfor p in '/var/log/rechenwerk-auth.log' '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'; do\n  if [ -L \"$p\" ] || [ -d \"$p\" ]; then fehler 'Eine Logdatei der Episode ist belegt.'; fi\ndone\nfor id in luecke-zeilen konten-zaehlung; do\n  rm -f -- \"/home/azubi/belege/$id.txt\"\n  if [ -e \"/home/azubi/belege/$id.txt\" ] || [ -L \"/home/azubi/belege/$id.txt\" ]; then fehler \"$id.txt ist belegt.\"; fi\ndone\nkonto() {\n  if id \"$2\" >/dev/null 2>&1; then return 0; fi\n  adduser -D -H -u \"$1\" -h \"/home/$2\" -s /sbin/nologin -g \"$3\" \"$2\"\n}\nkonto 1101 timo 'Timo Kessler'\nkonto 1102 nadia 'Nadia Brem'\nkonto 1103 margit 'Margit Ostwind'\nprintf '%s' '#!/bin/sh\n# logkuerzen.sh: schneidet einen Zeitraum aus dem Anmeldelog (fiktive Uebungsdaten)\n# Aenderung RW-1051, Aufruf: logkuerzen.sh VON BIS\necho '\\''Uebungsdatei: tut nichts.'\\''\nexit 0\n' > \"$tmp/s0\"\nprintf '%s' '#!/bin/sh\n# backup.sh: sichert die Daten nachts (fiktive Uebungsdaten)\necho '\\''Uebungsdatei: tut nichts.'\\''\nexit 0\n' > \"$tmp/s1\"\nprintf '%s' '#!/bin/sh\n# logrotate-woechentlich.sh: rotiert die Logs am Sonntag (fiktive Uebungsdaten)\necho '\\''Uebungsdatei: tut nichts.'\\''\nexit 0\n' > \"$tmp/s2\"\nif [ -d '/srv/rechenwerk/wartung/bin/logkuerzen.sh' ] && [ ! -L '/srv/rechenwerk/wartung/bin/logkuerzen.sh' ]; then fehler 'Ein Skriptname ist belegt.'; fi\nif [ -d '/srv/rechenwerk/wartung/bin/backup.sh' ] && [ ! -L '/srv/rechenwerk/wartung/bin/backup.sh' ]; then fehler 'Ein Skriptname ist belegt.'; fi\nif [ -d '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh' ] && [ ! -L '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh' ]; then fehler 'Ein Skriptname ist belegt.'; fi\nq='/home/azubi/quarantaene'\nif [ -d \"$q\" ] && [ ! -L \"$q\" ]; then\n  for p in \"$q\"/*; do\n    [ -f \"$p\" ] && [ ! -L \"$p\" ] || continue\n    for s in \"$tmp/s0\" \"$tmp/s1\" \"$tmp/s2\"; do\n      if cmp -s \"$p\" \"$s\"; then rm -f -- \"$p\"; fi\n    done\n  done\nfi\ninstall -d -o root -g root -m 0755 /srv/rechenwerk '/srv/rechenwerk/log-spiegel' '/srv/rechenwerk/wartung' '/srv/rechenwerk/wartung/archiv'\ninstall -d -o azubi -g azubi -m 0755 '/srv/rechenwerk/wartung/bin'\nrm -f -- '/srv/rechenwerk/wartung/bin/logkuerzen.sh'\ninstall -o nadia -g nadia -m 0755 \"$tmp/s0\" '/srv/rechenwerk/wartung/bin/logkuerzen.sh'\ntouch -d '2026-04-16 21:10:00 UTC' '/srv/rechenwerk/wartung/bin/logkuerzen.sh'\ninstall -o root -g root -m 0644 \"$tmp/s0\" '/srv/rechenwerk/wartung/archiv/logkuerzen.sh.sicherung'\nrm -f -- '/srv/rechenwerk/wartung/bin/backup.sh'\ninstall -o timo -g timo -m 0755 \"$tmp/s1\" '/srv/rechenwerk/wartung/bin/backup.sh'\ntouch -d '2026-04-16 21:10:00 UTC' '/srv/rechenwerk/wartung/bin/backup.sh'\ninstall -o root -g root -m 0644 \"$tmp/s1\" '/srv/rechenwerk/wartung/archiv/backup.sh.sicherung'\nrm -f -- '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh'\ninstall -o timo -g timo -m 0755 \"$tmp/s2\" '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh'\ntouch -d '2026-04-16 21:10:00 UTC' '/srv/rechenwerk/wartung/bin/logrotate-woechentlich.sh'\ninstall -o root -g root -m 0644 \"$tmp/s2\" '/srv/rechenwerk/wartung/archiv/logrotate-woechentlich.sh.sicherung'\nprintf '%s\\n' '2026-04-17T22:41:06Z margit logout result=ok' '2026-04-17T23:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-17T23:42:55Z timo login result=ok src=konsole' '2026-04-18T00:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T00:19:37Z timo edit-config change=RW-1048 target=/etc/hosts' '2026-04-18T00:48:19Z timo logout result=ok' '2026-04-18T01:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T01:20:36Z timo cron-rotate result=ok target=/var/log' '2026-04-18T01:44:19Z timo login result=ok src=konsole' '2026-04-18T01:52:08Z timo edit-config change=RW-1049 target=/etc/rechenwerk/log.conf' '2026-04-18T02:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T02:07:51Z timo logout result=ok' '2026-04-18T04:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T05:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:12:40Z timo login result=ok src=konsole' '2026-04-18T06:25:17Z timo logout result=ok' > \"$tmp/log\"\nprintf '%s\\n' '2026-04-17T22:41:06Z margit logout result=ok' '2026-04-17T23:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-17T23:42:55Z timo login result=ok src=konsole' '2026-04-18T00:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T00:19:37Z timo edit-config change=RW-1048 target=/etc/hosts' '2026-04-18T00:48:19Z timo logout result=ok' '2026-04-18T01:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T01:20:36Z timo cron-rotate result=ok target=/var/log' '2026-04-18T01:44:19Z timo login result=ok src=konsole' '2026-04-18T01:52:08Z timo edit-config change=RW-1049 target=/etc/rechenwerk/log.conf' '2026-04-18T02:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T02:07:51Z timo logout result=ok' '2026-04-18T02:14:21Z nadia login result=ok src=fernwartung' '2026-04-18T02:16:48Z margit login result=ok src=konsole' '2026-04-18T02:19:05Z margit logout result=ok' '2026-04-18T02:21:37Z nadia run-script change=RW-1051 target=/srv/rechenwerk/wartung/bin/logkuerzen.sh' '2026-04-18T02:31:44Z micha login result=ok src=konsole' '2026-04-18T02:36:02Z micha logout result=ok' '2026-04-18T02:48:10Z nadia list-files change=RW-1051 target=/srv/rechenwerk/backup' '2026-04-18T03:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T03:09:26Z nadia logout result=ok' '2026-04-18T04:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T05:05:03Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:05:02Z timo cron-backup result=ok target=/srv/rechenwerk/backup' '2026-04-18T06:12:40Z timo login result=ok src=konsole' '2026-04-18T06:25:17Z timo logout result=ok' > \"$tmp/kopie\"\ninstall -o root -g root -m 0644 \"$tmp/log\" '/var/log/rechenwerk-auth.log'\ntouch -d '2026-04-18 06:30:00 UTC' '/var/log/rechenwerk-auth.log'\ninstall -o root -g root -m 0644 \"$tmp/kopie\" '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'\ntouch -d '2026-04-18 06:30:00 UTC' '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'\n[ \"$(stat -c '%U:%G:%a' '/var/log/rechenwerk-auth.log')\" = root:root:644 ] || fehler 'Das Log hat falsche Rechte.'\n[ \"$(stat -c '%U:%G:%a' '/srv/rechenwerk/log-spiegel/rechenwerk-auth.log')\" = root:root:644 ] || fehler 'Die Kopie hat falsche Rechte.'\n[ \"$(stat -c '%U:%G:%a' '/srv/rechenwerk/wartung/bin/logkuerzen.sh')\" = nadia:nadia:755 ] || fehler 'Das Skript hat falsche Rechte.'\n[ \"$(stat -c '%U:%G:%a' '/srv/rechenwerk/wartung/bin')\" = azubi:azubi:755 ] || fehler 'Der Skriptordner hat falsche Rechte.'\n[ \"$(stat -c %y '/var/log/rechenwerk-auth.log' | cut -c1-19)\" = '2026-04-18 06:30:00' ] || fehler 'Die Zeit des Logs stimmt nicht.'\nexit 0\n",
     "check": {
       "konten-zaehlung": "export LC_ALL=C\nset -f\nd='/home/azubi/belege'\nf=\"$d/konten-zaehlung.txt\"\n[ -d \"$d\" ] && [ ! -L \"$d\" ] && [ -f \"$f\" ] && [ ! -L \"$f\" ] && [ -s \"$f\" ] || exit 1\nhas() { [[ $inhalt == *\"$1\"* ]]; }\nl='/var/log/rechenwerk-auth.log'\nk='/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'\n[ -f \"$l\" ] && [ ! -L \"$l\" ] && [ -f \"$k\" ] && [ ! -L \"$k\" ] || exit 1\nIFS= read -r -d '' logtext < \"$l\"\nIFS= read -r -d '' kopietext < \"$k\"\nlogtext=$'\\n'$logtext\nfehlt=(); n=0\nwhile IFS= read -r z; do\n  [[ -n $z && $logtext != *$'\\n'\"$z\"$'\\n'* ]] && { fehlt+=(\"$z\"); n=$((n + 1)); }\ndone <<< \"$kopietext\"\n[ \"$n\" -ge 1 ] || exit 1\n{ IFS=: read -r eigner _ groesse; } < <(stat -c '%U:%G:%s' \"$f\")\n[ \"$eigner\" = azubi ] && [ \"$groesse\" -le 65536 ] || exit 1\nIFS= read -r -d '' inhalt < \"$f\"\ndeclare -A soll ist\nfor z in \"${fehlt[@]}\"; do\n  read -r _ konto _ <<< \"$z\"\n  soll[$konto]=$((${soll[$konto]:-0} + 1))\ndone\nre1='^[[:space:]]*([0-9]+)[[:space:]]+([a-z]+)[[:space:]]*$'\nre2='^[[:space:]]*([a-z]+)[[:space:]:=]+([0-9]+)[[:space:]]*$'\ngelesen=0; falsch=0; fehlend=0\nwhile IFS= read -r z; do\n  if [[ $z =~ $re1 ]]; then zahl=${BASH_REMATCH[1]}; konto=${BASH_REMATCH[2]}\n  elif [[ $z =~ $re2 ]]; then konto=${BASH_REMATCH[1]}; zahl=${BASH_REMATCH[2]}\n  else continue; fi\n  gelesen=$((gelesen + 1))\n  if [ -z \"${soll[$konto]:-}\" ] || [ \"${ist[$konto]:-$zahl}\" != \"$zahl\" ] || [ \"${soll[$konto]}\" != \"$zahl\" ]; then falsch=1; fi\n  ist[$konto]=$zahl\ndone <<< \"$inhalt\"\nfor konto in \"${!soll[@]}\"; do\n  [ -n \"${ist[$konto]:-}\" ] || fehlend=$((fehlend + 1))\ndone\n[ \"$gelesen\" -ge 1 ] && [ \"$falsch\" = 0 ] && [ \"$fehlend\" = 0 ]\n",
       "luecke-zeilen": "export LC_ALL=C\nset -f\nd='/home/azubi/belege'\nf=\"$d/luecke-zeilen.txt\"\n[ -d \"$d\" ] && [ ! -L \"$d\" ] && [ -f \"$f\" ] && [ ! -L \"$f\" ] && [ -s \"$f\" ] || exit 1\nhas() { [[ $inhalt == *\"$1\"* ]]; }\nl='/var/log/rechenwerk-auth.log'\nk='/srv/rechenwerk/log-spiegel/rechenwerk-auth.log'\n[ -f \"$l\" ] && [ ! -L \"$l\" ] && [ -f \"$k\" ] && [ ! -L \"$k\" ] || exit 1\nIFS= read -r -d '' logtext < \"$l\"\nIFS= read -r -d '' kopietext < \"$k\"\nlogtext=$'\\n'$logtext\nfehlt=(); n=0\nwhile IFS= read -r z; do\n  [[ -n $z && $logtext != *$'\\n'\"$z\"$'\\n'* ]] && { fehlt+=(\"$z\"); n=$((n + 1)); }\ndone <<< \"$kopietext\"\n[ \"$n\" -ge 1 ] || exit 1\n{ IFS=: read -r eigner _ groesse; } < <(stat -c '%U:%G:%s' \"$f\")\n[ \"$eigner\" = azubi ] && [ \"$groesse\" -le 65536 ] || exit 1\nIFS= read -r -d '' inhalt < \"$f\"\nfor z in \"${fehlt[@]}\"; do has \"$z\" || exit 1; done\nbekannt=0\npm='[-+<> ]'\nwhile IFS= read -r z; do\n  while [[ $z == $pm* ]]; do z=${z:1}; done\n  [[ -n $z && $logtext == *$'\\n'\"$z\"$'\\n'* ]] && bekannt=$((bekannt + 1))\ndone <<< \"$inhalt\"\n[ \"$bekannt\" -le 8 ]\n",
@@ -646,7 +646,7 @@
       "luecke-zeilen"
     ],
     "minimumEvidence": 2,
-    "resolution": "Das passt zusammen: Die fehlenden Zeilen zeigen, dass Nadia im Fernzugang das Skript logkuerzen.sh unter RW-1051 gestartet hat, und in der Lücke steht sie am häufigsten. Dass Timo im ganzen Log öfter vorkommt, hätte allein nichts bewiesen. Erst die Lücke selbst zeigt, wer sie geschnitten hat.",
+    "resolution": "Das passt zusammen: Die fehlenden Zeilen zeigen, dass Nadia im Fernzugang das Skript logkuerzen.sh unter RW-1051 gestartet hat, und in der Lücke steht sie am häufigsten. Dass Timo im ganzen Log öfter vorkommt, hätte allein nichts bewiesen. Erst die Lücke selbst zeigt, wer sie geschnitten hat. In der Lücke stehen aber noch zwei Zeilen, die niemand erwartet hat: das Konto micha, Anmeldung an der Konsole, mitten in der Nacht. Micha sagt nichts dazu. Er nimmt seine Tasse und geht Kaffee holen. Am Funk atmet Alex hörbar aus. „Das muss ich Margit melden.“",
     "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Wer im ganzen Log oft vorkommt oder kurz im Haus war, hat die Zeilen nicht automatisch entfernt. Such die Person, die in den fehlenden Zeilen selbst etwas ausgeführt hat.",
     "insufficientEvidence": "Die Person könnte stimmen, aber die Begründung trägt noch nicht. Die fehlenden Zeilen allein sagen nicht, wer in der Lücke am meisten getan hat. Du brauchst Belege aus beiden Spuren: die fehlenden Zeilen und die Zählung der Konten."
   },
@@ -658,7 +658,7 @@
       "caseTitle": "Freigabe und Vorlage",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Margit bringt die Originalfreigabe. Vergleiche sie mit dem Entwurf und sichere den Änderungsverlauf. Der Dateiname verrät nichts über die Spalten.",
+      "briefing": "02:00 Uhr. Die Tür geht auf, und Margit Ostwind steht im Raum, den Mantel über dem Schlafanzug, einen Ausdruck in der Hand. Alex hat sie geweckt. „Das ist meine Freigabe vom April. Ich habe Messwerte freigegeben. Nichts sonst.“ Am Funk räuspert sich Alex. „Micha, du fasst bis zur Übergabe nichts mehr an. Tut mir leid.“\n\nMicha rollt wortlos vom Tisch weg und schiebt dir seinen Spickzettel hin. Ab jetzt arbeitest du allein. Vergleiche Margits Freigabe mit dem Entwurf des Exports und sichere den Änderungsverlauf. Verlass dich nicht auf den Dateinamen. Was in einer Tabelle steckt, sagt dir nur ihre Kopfzeile.",
       "tracks": [
         {
           "id": "freigabe",
@@ -679,7 +679,7 @@
           "fileName": "anhang-kopf.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Speichere genau die erste Zeile des Entwurfs."
+          "hint": "Eine Tabelle als Textdatei hat in der ersten Zeile die Namen ihrer Spalten. head zeigt den Anfang einer Datei, mit -n 1 genau die erste Zeile. Sichere die Kopfzeile des Entwurfs entwurf.tsv als ~/belege/anhang-kopf.txt."
         },
         {
           "id": "anhang-audit",
@@ -688,7 +688,7 @@
           "fileName": "anhang-audit.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Sichere die beiden Zeilen zu der Freigabekennung."
+          "hint": "Die Datei aenderungen.tsv hält fest, wer unter welcher Kennung was getan hat. Zur Freigabekennung gehören zwei Zeilen. Sichere genau diese beiden als ~/belege/anhang-audit.txt."
         }
       ],
       "suspects": [
@@ -696,21 +696,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator",
-          "detail": "",
+          "detail": "Sagt, die Exportvorlage sei seit Jahren dieselbe.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung",
-          "detail": "",
+          "detail": "Sagt, sie liefere nur die Daten. Die Vorlage baue jemand anders.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Schichtleitung und Freigabe",
-          "detail": "",
+          "detail": "Sagt, sie habe drei Spalten freigegeben und keine mehr.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -720,17 +720,23 @@
           "id": "freigabe-id",
           "trackID": "freigabe",
           "title": "Welche Freigabekennung nennt Margit?",
-          "detail": "Öffne freigabe.png im Bildbetrachter oder lies die gleichwertige Abschrift freigabe.txt.",
+          "detail": "Margits Ausdruck liegt als Bild freigabe.png im Fallordner ~/faelle/04. Öffne es im Bildbetrachter oder lies die gleichwertige Abschrift freigabe.txt. Oben steht die Kennung der Freigabe.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Der Fallordner ist ~/faelle/04. Mit ls ~/faelle/04 siehst du, was darin liegt.",
+            "cat zeigt die Abschrift der Freigabe. Die Kennung beginnt mit RW-.",
+            "cat ~/faelle/04/freigabe.txt"
+          ]
         },
         {
           "id": "anhang-kopf",
           "trackID": "freigabe",
           "title": "Kopfzeile sichern",
-          "detail": "Speichere genau die erste Zeile des Entwurfs.",
+          "detail": "Eine Tabelle als Textdatei hat in der ersten Zeile die Namen ihrer Spalten. head zeigt den Anfang einer Datei, mit -n 1 genau die erste Zeile. Sichere die Kopfzeile des Entwurfs entwurf.tsv als ~/belege/anhang-kopf.txt.",
           "command": null,
           "hints": [
+            "head zeigt die ersten Zeilen einer Datei. Mit -n gibst du an, wie viele.",
+            "head -n 1 und dahinter die Datei ~/faelle/04/entwurf.tsv. Mit > leitest du das Ergebnis in den Beleg um.",
             "head -n 1 ~/faelle/04/entwurf.tsv > ~/belege/anhang-kopf.txt"
           ]
         },
@@ -738,17 +744,23 @@
           "id": "zusatzfelder",
           "trackID": "vorlage",
           "title": "Welche zwei Felder stehen zusätzlich im Entwurf?",
-          "detail": "Vergleiche die Kopfzeile im Editor mit der Freigabe.",
+          "detail": "Vergleiche die Kopfzeile aus deinem Beleg mit den drei Spalten, die Margit erlaubt hat. Zwei Spalten stehen im Entwurf, die in der Freigabe fehlen. Trag ihre Namen ein.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Die Freigabe erlaubt sensor_id, temperatur_c und zeit_utc.",
+            "cat ~/belege/anhang-kopf.txt zeigt die Spalten des Entwurfs. Alles, was über die drei erlaubten hinausgeht, ist zu viel.",
+            "Die zusätzlichen Spalten heißen kunden_ref und kontakt."
+          ]
         },
         {
           "id": "anhang-audit",
           "trackID": "vorlage",
           "title": "Änderungsverlauf sichern",
-          "detail": "Sichere die beiden Zeilen zu der Freigabekennung.",
+          "detail": "Die Datei aenderungen.tsv hält fest, wer unter welcher Kennung was getan hat. Zur Freigabekennung gehören zwei Zeilen. Sichere genau diese beiden als ~/belege/anhang-audit.txt.",
           "command": null,
           "hints": [
+            "grep sucht Zeilen, die einen Text enthalten. Du suchst die Freigabekennung.",
+            "Das Zeichen ^ vor dem Suchwort heißt: nur am Zeilenanfang. So bleibt die Kopfzeile draußen.",
             "grep '^RW-3074' ~/faelle/04/aenderungen.tsv > ~/belege/anhang-audit.txt"
           ]
         },
@@ -756,9 +768,13 @@
           "id": "vorlage-konto",
           "trackID": "vorlage",
           "title": "Wer erweiterte die Exportvorlage?",
-          "detail": "Lies das Konto der Änderung ab.",
+          "detail": "Lies in deinem Beleg ab, welches Konto die Exportvorlage erweitert hat. Margit liest mit und setzt sich langsam hin.",
           "command": null,
-          "hints": []
+          "hints": [
+            "cat ~/belege/anhang-audit.txt zeigt beide Zeilen.",
+            "Eine Zeile nennt die Freigabe, die andere die Erweiterung der Vorlage. Das Konto steht in der zweiten Spalte.",
+            "Das Konto heißt timo."
+          ]
         }
       ],
       "playable": true
@@ -774,17 +790,23 @@
         "id": "freigabe-id",
         "trackID": "freigabe",
         "title": "Welche Freigabekennung nennt Margit?",
-        "detail": "Öffne freigabe.png im Bildbetrachter oder lies die gleichwertige Abschrift freigabe.txt.",
+        "detail": "Margits Ausdruck liegt als Bild freigabe.png im Fallordner ~/faelle/04. Öffne es im Bildbetrachter oder lies die gleichwertige Abschrift freigabe.txt. Oben steht die Kennung der Freigabe.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Der Fallordner ist ~/faelle/04. Mit ls ~/faelle/04 siehst du, was darin liegt.",
+          "cat zeigt die Abschrift der Freigabe. Die Kennung beginnt mit RW-.",
+          "cat ~/faelle/04/freigabe.txt"
+        ]
       },
       {
         "id": "anhang-kopf",
         "trackID": "freigabe",
         "title": "Kopfzeile sichern",
-        "detail": "Speichere genau die erste Zeile des Entwurfs.",
+        "detail": "Eine Tabelle als Textdatei hat in der ersten Zeile die Namen ihrer Spalten. head zeigt den Anfang einer Datei, mit -n 1 genau die erste Zeile. Sichere die Kopfzeile des Entwurfs entwurf.tsv als ~/belege/anhang-kopf.txt.",
         "command": null,
         "hints": [
+          "head zeigt die ersten Zeilen einer Datei. Mit -n gibst du an, wie viele.",
+          "head -n 1 und dahinter die Datei ~/faelle/04/entwurf.tsv. Mit > leitest du das Ergebnis in den Beleg um.",
           "head -n 1 ~/faelle/04/entwurf.tsv > ~/belege/anhang-kopf.txt"
         ]
       },
@@ -792,17 +814,23 @@
         "id": "zusatzfelder",
         "trackID": "vorlage",
         "title": "Welche zwei Felder stehen zusätzlich im Entwurf?",
-        "detail": "Vergleiche die Kopfzeile im Editor mit der Freigabe.",
+        "detail": "Vergleiche die Kopfzeile aus deinem Beleg mit den drei Spalten, die Margit erlaubt hat. Zwei Spalten stehen im Entwurf, die in der Freigabe fehlen. Trag ihre Namen ein.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Die Freigabe erlaubt sensor_id, temperatur_c und zeit_utc.",
+          "cat ~/belege/anhang-kopf.txt zeigt die Spalten des Entwurfs. Alles, was über die drei erlaubten hinausgeht, ist zu viel.",
+          "Die zusätzlichen Spalten heißen kunden_ref und kontakt."
+        ]
       },
       {
         "id": "anhang-audit",
         "trackID": "vorlage",
         "title": "Änderungsverlauf sichern",
-        "detail": "Sichere die beiden Zeilen zu der Freigabekennung.",
+        "detail": "Die Datei aenderungen.tsv hält fest, wer unter welcher Kennung was getan hat. Zur Freigabekennung gehören zwei Zeilen. Sichere genau diese beiden als ~/belege/anhang-audit.txt.",
         "command": null,
         "hints": [
+          "grep sucht Zeilen, die einen Text enthalten. Du suchst die Freigabekennung.",
+          "Das Zeichen ^ vor dem Suchwort heißt: nur am Zeilenanfang. So bleibt die Kopfzeile draußen.",
           "grep '^RW-3074' ~/faelle/04/aenderungen.tsv > ~/belege/anhang-audit.txt"
         ]
       },
@@ -810,9 +838,13 @@
         "id": "vorlage-konto",
         "trackID": "vorlage",
         "title": "Wer erweiterte die Exportvorlage?",
-        "detail": "Lies das Konto der Änderung ab.",
+        "detail": "Lies in deinem Beleg ab, welches Konto die Exportvorlage erweitert hat. Margit liest mit und setzt sich langsam hin.",
         "command": null,
-        "hints": []
+        "hints": [
+          "cat ~/belege/anhang-audit.txt zeigt beide Zeilen.",
+          "Eine Zeile nennt die Freigabe, die andere die Erweiterung der Vorlage. Das Konto steht in der zweiten Spalte.",
+          "Das Konto heißt timo."
+        ]
       }
     ],
     "setup": "set -eu\nmkdir -p /home/azubi/faelle/04\nmkdir -p '/home/azubi/faelle/04'; printf %s 'RW-3074 · Margit Ostwind\nNur Messwerte\nErlaubt: sensor_id, temperatur_c, zeit_utc\n' > '/home/azubi/faelle/04/freigabe.txt'\nmkdir -p '/home/azubi/faelle/04'; printf %s 'sensor_id\ttemperatur_c\tzeit_utc\tkunden_ref\tkontakt\nOST-14\t22.4\t2026-04-18T00:00:00Z\tDEMO-07\tprobe@example.invalid\n' > '/home/azubi/faelle/04/entwurf.tsv'\nmkdir -p '/home/azubi/faelle/04'; printf %s 'kennung\tkonto\taktion\nRW-3074\tmargit\tfreigabe_messwerte\nRW-3074\ttimo\texportvorlage_erweitert\n' > '/home/azubi/faelle/04/aenderungen.tsv'\ninstall -m 0644 /staffel-missions/freigabe.png /home/azubi/faelle/04/freigabe.png",
@@ -844,9 +876,9 @@
       "anhang-audit"
     ],
     "minimumEvidence": 2,
-    "resolution": "Margit gab nur Messwerte frei. Der Änderungsverlauf ordnet Timo die beiden zusätzlichen Felder zu. Prüfe als Nächstes, was im lokalen Ausgang bereitlag.",
-    "wrongSuspect": "Prüfe, welches Konto der Ausgang und die Änderung an der Vorlage wirklich nennen.",
-    "insufficientEvidence": "Es fehlen anerkannte Belege aus der Aktenwand."
+    "resolution": "Margit hat nur Messwerte freigegeben. Der Änderungsverlauf zeigt, dass Timo danach unter derselben Kennung zwei Felder angehängt hat: die Kundenreferenz und den Kontakt. Margit setzt sich. „Ich habe den Anhang nicht mehr angesehen. Ich habe ihm vertraut.“ Am Funk sagt Alex leise: „Ich auch.“ Als Nächstes prüfst du, was im lokalen Ausgang bereitlag.",
+    "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Wer freigibt, hat die Vorlage nicht automatisch verändert. Such das Konto, das der Änderungsverlauf bei der Erweiterung nennt.",
+    "insufficientEvidence": "Die Begründung trägt noch nicht. Du brauchst beide Belege: die Kopfzeile des Entwurfs und den Änderungsverlauf zur Freigabe."
   },
   {
     "episode": {
@@ -856,7 +888,7 @@
       "caseTitle": "Vorschau und Ausgang",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Vergleiche Vorschau und lokalen Ausgang. Sichere Status und Prüfsumme, bevor du den Entwurf unverändert in Quarantäne verschiebst.",
+      "briefing": "03:10 Uhr. Der Entwurf mit den Kundendaten war kein Versehen. Jemand hat daraus ein Paket gemacht. In der Vorschau sieht der Export sauber aus, drei Spalten, wie freigegeben. Was wirklich zur Abholung bereitlag, steht im Ordner ausgang.\n\nAlex meldet sich am Funk und redet lange um etwas herum. „Margit will um sechs einen Bericht. Wenn bis dahin nicht belegt ist, was Michas Konto in der Nacht am Rechner wollte, muss ich ihn suspendieren.“ Micha fängt an, seine Tasse einzupacken. Du sagst ihm, er soll sitzen bleiben.\n\nSichere den Status des Pakets und eine Prüfsumme der Datei. Erst danach verschiebst du sie unverändert in Quarantäne.",
       "tracks": [
         {
           "id": "ausgang",
@@ -877,7 +909,7 @@
           "fileName": "export-status.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Kopiere den kompletten Status in die Belegdatei."
+          "hint": "Im Ordner ~/faelle/05/ausgang liegt info.txt mit dem Status des Pakets: wer es bereitgestellt hat, wann und unter welcher Freigabe. Kopiere die Datei vollständig nach ~/belege/export-status.txt. cp kennst du von der Kaffeekasse: erst die Quelle, dann das Ziel."
         },
         {
           "id": "export-sha256",
@@ -886,7 +918,7 @@
           "fileName": "export-sha256.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Speichere nur den SHA-256-Hash ohne Dateinamen."
+          "hint": "Bevor du die Datei bewegst, nimmst du ihren Fingerabdruck. sha256sum berechnet aus dem Inhalt eine lange Prüfsumme. Ändert sich auch nur ein Zeichen, ändert sich die Summe. So kannst du später beweisen, dass die Datei in der Quarantäne dieselbe ist. In den Beleg ~/belege/export-sha256.txt gehört nur die Summe, ohne den Dateinamen dahinter."
         }
       ],
       "suspects": [
@@ -894,21 +926,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator",
-          "detail": "",
+          "detail": "Sagt, er habe nur eine Vorschau erzeugt, nie ein echtes Paket.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung",
-          "detail": "",
+          "detail": "Sagt, den Ordner ausgang habe sie nie geöffnet.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Schichtleitung und Freigabe",
-          "detail": "",
+          "detail": "Sagt, ohne ihre Unterschrift gehe kein Paket hinaus.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -918,9 +950,11 @@
           "id": "export-status",
           "trackID": "ausgang",
           "title": "Ausgangsstatus sichern",
-          "detail": "Kopiere den kompletten Status in die Belegdatei.",
+          "detail": "Im Ordner ~/faelle/05/ausgang liegt info.txt mit dem Status des Pakets: wer es bereitgestellt hat, wann und unter welcher Freigabe. Kopiere die Datei vollständig nach ~/belege/export-status.txt. cp kennst du von der Kaffeekasse: erst die Quelle, dann das Ziel.",
           "command": null,
           "hints": [
+            "Mit ls ~/faelle/05/ausgang siehst du, was im Ausgang liegt.",
+            "cp kopiert eine Datei. Die Quelle ist ~/faelle/05/ausgang/info.txt, das Ziel ~/belege/export-status.txt.",
             "cp ~/faelle/05/ausgang/info.txt ~/belege/export-status.txt"
           ]
         },
@@ -928,25 +962,35 @@
           "id": "export-paket",
           "trackID": "ausgang",
           "title": "Welche Paketkennung liegt im lokalen Ausgang?",
-          "detail": "Vergleiche mit der Vorschau.",
+          "detail": "Die Vorschau nennt eine Paketkennung, der Ausgang eine andere. Welche liegt wirklich im Ausgang? Sie steht in deinem Beleg hinter paket=.",
           "command": null,
-          "hints": []
+          "hints": [
+            "cat ~/belege/export-status.txt zeigt den Status.",
+            "Zum Vergleich: cat ~/faelle/05/vorschau/info.txt zeigt die Kennung der Vorschau.",
+            "Die Kennung im Ausgang lautet EXPORT-07."
+          ]
         },
         {
           "id": "uebergabe-status",
           "trackID": "ausgang",
           "title": "Wie lautet der Übergabestatus?",
-          "detail": "Lies empfang.txt im Ausgang.",
+          "detail": "Bereitgestellt heißt nicht abgeholt. Ob jemand das Paket empfangen hat, steht in empfang.txt im Ausgang. Lies den Wert hinter uebergabebeleg= ab.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Die Datei liegt unter ~/faelle/05/ausgang/empfang.txt.",
+            "cat zeigt ihren Inhalt.",
+            "cat ~/faelle/05/ausgang/empfang.txt"
+          ]
         },
         {
           "id": "export-sha256",
           "trackID": "sicherung",
           "title": "Prüfsumme sichern",
-          "detail": "Speichere nur den SHA-256-Hash ohne Dateinamen.",
+          "detail": "Bevor du die Datei bewegst, nimmst du ihren Fingerabdruck. sha256sum berechnet aus dem Inhalt eine lange Prüfsumme. Ändert sich auch nur ein Zeichen, ändert sich die Summe. So kannst du später beweisen, dass die Datei in der Quarantäne dieselbe ist. In den Beleg ~/belege/export-sha256.txt gehört nur die Summe, ohne den Dateinamen dahinter.",
           "command": null,
           "hints": [
+            "sha256sum und dahinter die Datei zeigt Prüfsumme und Dateiname, getrennt durch Leerzeichen.",
+            "cut schneidet Spalten aus: cut -d' ' -f1 nimmt alles vor dem ersten Leerzeichen. Mit der Pipe | reichst du die Ausgabe von sha256sum an cut weiter.",
             "sha256sum ~/faelle/05/ausgang/export-07.tsv | cut -d' ' -f1 > ~/belege/export-sha256.txt"
           ]
         },
@@ -954,9 +998,11 @@
           "id": "export-quarantaene",
           "trackID": "sicherung",
           "title": "Export in Quarantäne verschieben",
-          "detail": "Bewege nur export-07.tsv. Der Dateimanager und das Terminal sind gleichwertig.",
+          "detail": "Jetzt verschiebst du export-07.tsv aus dem Ausgang in den Ordner ~/faelle/05/quarantaene. Nur diese eine Datei, und unverändert. Der Dateimanager und das Terminal sind gleichwertig.",
           "command": null,
           "hints": [
+            "mv verschiebt eine Datei: erst die Quelle, dann das Ziel.",
+            "Die Quelle ist ~/faelle/05/ausgang/export-07.tsv, das Ziel der Ordner ~/faelle/05/quarantaene/.",
             "mv ~/faelle/05/ausgang/export-07.tsv ~/faelle/05/quarantaene/"
           ]
         }
@@ -973,9 +1019,11 @@
         "id": "export-status",
         "trackID": "ausgang",
         "title": "Ausgangsstatus sichern",
-        "detail": "Kopiere den kompletten Status in die Belegdatei.",
+        "detail": "Im Ordner ~/faelle/05/ausgang liegt info.txt mit dem Status des Pakets: wer es bereitgestellt hat, wann und unter welcher Freigabe. Kopiere die Datei vollständig nach ~/belege/export-status.txt. cp kennst du von der Kaffeekasse: erst die Quelle, dann das Ziel.",
         "command": null,
         "hints": [
+          "Mit ls ~/faelle/05/ausgang siehst du, was im Ausgang liegt.",
+          "cp kopiert eine Datei. Die Quelle ist ~/faelle/05/ausgang/info.txt, das Ziel ~/belege/export-status.txt.",
           "cp ~/faelle/05/ausgang/info.txt ~/belege/export-status.txt"
         ]
       },
@@ -983,25 +1031,35 @@
         "id": "export-paket",
         "trackID": "ausgang",
         "title": "Welche Paketkennung liegt im lokalen Ausgang?",
-        "detail": "Vergleiche mit der Vorschau.",
+        "detail": "Die Vorschau nennt eine Paketkennung, der Ausgang eine andere. Welche liegt wirklich im Ausgang? Sie steht in deinem Beleg hinter paket=.",
         "command": null,
-        "hints": []
+        "hints": [
+          "cat ~/belege/export-status.txt zeigt den Status.",
+          "Zum Vergleich: cat ~/faelle/05/vorschau/info.txt zeigt die Kennung der Vorschau.",
+          "Die Kennung im Ausgang lautet EXPORT-07."
+        ]
       },
       {
         "id": "uebergabe-status",
         "trackID": "ausgang",
         "title": "Wie lautet der Übergabestatus?",
-        "detail": "Lies empfang.txt im Ausgang.",
+        "detail": "Bereitgestellt heißt nicht abgeholt. Ob jemand das Paket empfangen hat, steht in empfang.txt im Ausgang. Lies den Wert hinter uebergabebeleg= ab.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Die Datei liegt unter ~/faelle/05/ausgang/empfang.txt.",
+          "cat zeigt ihren Inhalt.",
+          "cat ~/faelle/05/ausgang/empfang.txt"
+        ]
       },
       {
         "id": "export-sha256",
         "trackID": "sicherung",
         "title": "Prüfsumme sichern",
-        "detail": "Speichere nur den SHA-256-Hash ohne Dateinamen.",
+        "detail": "Bevor du die Datei bewegst, nimmst du ihren Fingerabdruck. sha256sum berechnet aus dem Inhalt eine lange Prüfsumme. Ändert sich auch nur ein Zeichen, ändert sich die Summe. So kannst du später beweisen, dass die Datei in der Quarantäne dieselbe ist. In den Beleg ~/belege/export-sha256.txt gehört nur die Summe, ohne den Dateinamen dahinter.",
         "command": null,
         "hints": [
+          "sha256sum und dahinter die Datei zeigt Prüfsumme und Dateiname, getrennt durch Leerzeichen.",
+          "cut schneidet Spalten aus: cut -d' ' -f1 nimmt alles vor dem ersten Leerzeichen. Mit der Pipe | reichst du die Ausgabe von sha256sum an cut weiter.",
           "sha256sum ~/faelle/05/ausgang/export-07.tsv | cut -d' ' -f1 > ~/belege/export-sha256.txt"
         ]
       },
@@ -1009,9 +1067,11 @@
         "id": "export-quarantaene",
         "trackID": "sicherung",
         "title": "Export in Quarantäne verschieben",
-        "detail": "Bewege nur export-07.tsv. Der Dateimanager und das Terminal sind gleichwertig.",
+        "detail": "Jetzt verschiebst du export-07.tsv aus dem Ausgang in den Ordner ~/faelle/05/quarantaene. Nur diese eine Datei, und unverändert. Der Dateimanager und das Terminal sind gleichwertig.",
         "command": null,
         "hints": [
+          "mv verschiebt eine Datei: erst die Quelle, dann das Ziel.",
+          "Die Quelle ist ~/faelle/05/ausgang/export-07.tsv, das Ziel der Ordner ~/faelle/05/quarantaene/.",
           "mv ~/faelle/05/ausgang/export-07.tsv ~/faelle/05/quarantaene/"
         ]
       }
@@ -1043,9 +1103,9 @@
       "export-sha256"
     ],
     "minimumEvidence": 2,
-    "resolution": "Timo stellte EXPORT-07 im lokalen Ausgang bereit. Ein externer Empfang bleibt unbelegt. Der Entwurf liegt mit unverändertem Inhalt in Quarantäne.",
-    "wrongSuspect": "Prüfe, welches Konto der Ausgang und die Änderung an der Vorlage wirklich nennen.",
-    "insufficientEvidence": "Es fehlen anerkannte Belege aus der Aktenwand."
+    "resolution": "Timo hat EXPORT-07 im lokalen Ausgang bereitgestellt, mit Kundenreferenz und Kontakt. Ob jemand das Paket abgeholt hat, ist nicht belegt: Der Übergabebeleg steht auf offen. Die Datei liegt unverändert in Quarantäne, und ihre Prüfsumme beweist es. Micha hat die Tasse wieder ausgepackt. Eine Frage bleibt: Was wollte sein Konto in dieser Nacht am Rechner?",
+    "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Such das Konto, das der Status des Pakets hinter konto= nennt.",
+    "insufficientEvidence": "Die Begründung trägt noch nicht. Du brauchst beide Belege: den Status aus dem Ausgang und die Prüfsumme der Datei."
   },
   {
     "episode": {
@@ -1055,7 +1115,7 @@
       "caseTitle": "Ortszeit und UTC",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Vergleiche die Uhrzeiten und Kennungen. Das Journal verwendet Ortszeit, der Ausgang UTC. Margits Schichteintrag ist kein Beleg für eine Exportaktion.",
+      "briefing": "04:20 Uhr. Micha redet, ohne dass du gefragt hast. „Ich bin in der Nacht eingeschlafen. Am 18. April. Irgendwann bin ich hochgeschreckt, hab mich angemeldet, hab nichts Auffälliges gesehen und mich wieder abgemeldet. Ich hab es nie gemeldet. Seitdem mach ich jede Nachtschicht selbst.“\n\nWenn das stimmt, lässt es sich belegen. Du hast drei Quellen: den Ausgang, das Journal und Margits Schichteintrag. Das Problem sind die Uhren. Der Ausgang schreibt in UTC, das Journal in Ortszeit mit +02:00. Wer die Zeiten nebeneinanderlegt, ohne umzurechnen, bringt die Reihenfolge durcheinander. Gleiche Minuten allein belegen keinen Zusammenhang.\n\nRechne alles in UTC um und ordne die Ereignisse. Dann siehst du, was vor Michas Anmeldung geschah und was danach.",
       "tracks": [
         {
           "id": "quellen",
@@ -1076,7 +1136,7 @@
           "fileName": "zeit-originale.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Sichere zuerst die Ausgangszeile, dann die zwei Journalzeilen, jeweils ohne Kopfzeile."
+          "hint": "Sichere zuerst die Originalzeilen, bevor du rechnest: die Zeile aus ausgang.tsv und die drei Zeilen aus journal.tsv, jeweils ohne Kopfzeile, in dieser Reihenfolge in ~/belege/zeit-originale.txt. tail zeigt das Ende einer Datei. Mit -n +2 beginnt es bei der zweiten Zeile und lässt so die Kopfzeile weg. Beim zweiten Befehl nimmst du >>, sonst überschreibst du die erste Zeile."
         },
         {
           "id": "zeitfolge",
@@ -1085,7 +1145,7 @@
           "fileName": "zeitfolge.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Schreibe je Zeile UTC-Zeit, Kennung und Konto in ~/belege/zeitfolge.txt. Trenne die drei Felder mit Tabulatoren und ordne vom ältesten zum jüngsten Ereignis."
+          "hint": "Jetzt schreibst du zum ersten Mal selbst einen Beleg. Lege ~/belege/zeitfolge.txt an, eine Zeile pro Ereignis: Zeit in UTC, Kennung und Konto, getrennt durch je einen Tabulator, vom ältesten zum jüngsten Ereignis. Zeiten mit Z am Ende sind schon UTC. Bei +02:00 ziehst du zwei Stunden ab und schreibst Z statt des Offsets. Die Datei uhren.txt im Fallordner zeigt ein Beispiel."
         }
       ],
       "suspects": [
@@ -1093,21 +1153,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator",
-          "detail": "",
+          "detail": "Sagt, um die Zeit habe er längst geschlafen.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung",
-          "detail": "",
+          "detail": "Sagt, sie habe erst zwei Tage später am Server gearbeitet.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Schichtleitung und Freigabe",
-          "detail": "",
+          "detail": "Sagt, sie habe um 02:20 Uhr den Raum verlassen und nichts angefasst.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -1117,9 +1177,11 @@
           "id": "zeit-originale",
           "trackID": "quellen",
           "title": "Zeitzeilen sichern",
-          "detail": "Sichere zuerst die Ausgangszeile, dann die zwei Journalzeilen, jeweils ohne Kopfzeile.",
+          "detail": "Sichere zuerst die Originalzeilen, bevor du rechnest: die Zeile aus ausgang.tsv und die drei Zeilen aus journal.tsv, jeweils ohne Kopfzeile, in dieser Reihenfolge in ~/belege/zeit-originale.txt. tail zeigt das Ende einer Datei. Mit -n +2 beginnt es bei der zweiten Zeile und lässt so die Kopfzeile weg. Beim zweiten Befehl nimmst du >>, sonst überschreibst du die erste Zeile.",
           "command": null,
           "hints": [
+            "tail -n +2 und dahinter die Datei gibt alles ab der zweiten Zeile aus.",
+            "Erst ~/faelle/06/ausgang.tsv mit > in den Beleg schreiben, dann ~/faelle/06/journal.tsv mit >> anhängen.",
             "tail -n +2 ~/faelle/06/ausgang.tsv > ~/belege/zeit-originale.txt; tail -n +2 ~/faelle/06/journal.tsv >> ~/belege/zeit-originale.txt"
           ]
         },
@@ -1127,19 +1189,25 @@
           "id": "zeitfolge",
           "trackID": "zeit",
           "title": "Ereignisse chronologisch ordnen",
-          "detail": "Schreibe je Zeile UTC-Zeit, Kennung und Konto in ~/belege/zeitfolge.txt. Trenne die drei Felder mit Tabulatoren und ordne vom ältesten zum jüngsten Ereignis.",
+          "detail": "Jetzt schreibst du zum ersten Mal selbst einen Beleg. Lege ~/belege/zeitfolge.txt an, eine Zeile pro Ereignis: Zeit in UTC, Kennung und Konto, getrennt durch je einen Tabulator, vom ältesten zum jüngsten Ereignis. Zeiten mit Z am Ende sind schon UTC. Bei +02:00 ziehst du zwei Stunden ab und schreibst Z statt des Offsets. Die Datei uhren.txt im Fallordner zeigt ein Beispiel.",
           "command": null,
           "hints": [
-            "Öffne ~/belege/zeitfolge.txt in Mousepad. Behalte die vollständige ISO-Zeit mit Datum bei. Ziehe bei +02:00 zwei Stunden ab und ersetze den Offset durch Z."
+            "Vier Ereignisse, vier Zeilen. Die Zeit bleibt vollständig mit Datum, zum Beispiel 2026-04-18T02:21:37Z.",
+            "Öffne ~/belege/zeitfolge.txt im Editor Mousepad auf dem Linux-Bildschirm. Zwischen den Feldern steht je ein Tabulator, kein Leerzeichen.",
+            "Die Reihenfolge lautet: EXPORT-07 von timo, RW-1051 von nadia, ANMELDUNG von micha, RW-2122 von nadia."
           ]
         },
         {
           "id": "ausgang-konto",
           "trackID": "zeit",
           "title": "Wer stellte das Paket bereit?",
-          "detail": "Begründe mit der Ausgangszeile und der Paketkennung.",
+          "detail": "Wer hat das Paket bereitgestellt, lange bevor Micha sich angemeldet hat? Trag das Konto ein, das die Ausgangszeile nennt.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Die erste Zeile deiner Zeitfolge ist die Ausgangszeile.",
+            "Das Konto steht im dritten Feld.",
+            "Das Konto heißt timo."
+          ]
         }
       ],
       "playable": true
@@ -1154,9 +1222,11 @@
         "id": "zeit-originale",
         "trackID": "quellen",
         "title": "Zeitzeilen sichern",
-        "detail": "Sichere zuerst die Ausgangszeile, dann die zwei Journalzeilen, jeweils ohne Kopfzeile.",
+        "detail": "Sichere zuerst die Originalzeilen, bevor du rechnest: die Zeile aus ausgang.tsv und die drei Zeilen aus journal.tsv, jeweils ohne Kopfzeile, in dieser Reihenfolge in ~/belege/zeit-originale.txt. tail zeigt das Ende einer Datei. Mit -n +2 beginnt es bei der zweiten Zeile und lässt so die Kopfzeile weg. Beim zweiten Befehl nimmst du >>, sonst überschreibst du die erste Zeile.",
         "command": null,
         "hints": [
+          "tail -n +2 und dahinter die Datei gibt alles ab der zweiten Zeile aus.",
+          "Erst ~/faelle/06/ausgang.tsv mit > in den Beleg schreiben, dann ~/faelle/06/journal.tsv mit >> anhängen.",
           "tail -n +2 ~/faelle/06/ausgang.tsv > ~/belege/zeit-originale.txt; tail -n +2 ~/faelle/06/journal.tsv >> ~/belege/zeit-originale.txt"
         ]
       },
@@ -1164,25 +1234,31 @@
         "id": "zeitfolge",
         "trackID": "zeit",
         "title": "Ereignisse chronologisch ordnen",
-        "detail": "Schreibe je Zeile UTC-Zeit, Kennung und Konto in ~/belege/zeitfolge.txt. Trenne die drei Felder mit Tabulatoren und ordne vom ältesten zum jüngsten Ereignis.",
+        "detail": "Jetzt schreibst du zum ersten Mal selbst einen Beleg. Lege ~/belege/zeitfolge.txt an, eine Zeile pro Ereignis: Zeit in UTC, Kennung und Konto, getrennt durch je einen Tabulator, vom ältesten zum jüngsten Ereignis. Zeiten mit Z am Ende sind schon UTC. Bei +02:00 ziehst du zwei Stunden ab und schreibst Z statt des Offsets. Die Datei uhren.txt im Fallordner zeigt ein Beispiel.",
         "command": null,
         "hints": [
-          "Öffne ~/belege/zeitfolge.txt in Mousepad. Behalte die vollständige ISO-Zeit mit Datum bei. Ziehe bei +02:00 zwei Stunden ab und ersetze den Offset durch Z."
+          "Vier Ereignisse, vier Zeilen. Die Zeit bleibt vollständig mit Datum, zum Beispiel 2026-04-18T02:21:37Z.",
+          "Öffne ~/belege/zeitfolge.txt im Editor Mousepad auf dem Linux-Bildschirm. Zwischen den Feldern steht je ein Tabulator, kein Leerzeichen.",
+          "Die Reihenfolge lautet: EXPORT-07 von timo, RW-1051 von nadia, ANMELDUNG von micha, RW-2122 von nadia."
         ]
       },
       {
         "id": "ausgang-konto",
         "trackID": "zeit",
         "title": "Wer stellte das Paket bereit?",
-        "detail": "Begründe mit der Ausgangszeile und der Paketkennung.",
+        "detail": "Wer hat das Paket bereitgestellt, lange bevor Micha sich angemeldet hat? Trag das Konto ein, das die Ausgangszeile nennt.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Die erste Zeile deiner Zeitfolge ist die Ausgangszeile.",
+          "Das Konto steht im dritten Feld.",
+          "Das Konto heißt timo."
+        ]
       }
     ],
-    "setup": "set -eu\nmkdir -p /home/azubi/faelle/06\nmkdir -p '/home/azubi/faelle/06'; printf %s 'zeit\tpaket\tkonto\tereignis\n2026-04-18T00:20:00Z\tEXPORT-07\ttimo\tbereitgestellt\n' > '/home/azubi/faelle/06/ausgang.tsv'\nmkdir -p '/home/azubi/faelle/06'; printf %s 'zeit\tkennung\tkonto\tereignis\n2026-04-18T04:21:37+02:00\tRW-1051\tnadia\tloeschlauf_gestartet\n2026-04-20T10:47:52+02:00\tRW-2122\tnadia\twaechter_eingetragen\n' > '/home/azubi/faelle/06/journal.tsv'\nmkdir -p '/home/azubi/faelle/06'; printf %s '2026-04-18T02:20:00+02:00 Margit verlässt den Raum. Keine Aktion zu EXPORT-07.\n' > '/home/azubi/faelle/06/schicht.txt'\nmkdir -p '/home/azubi/faelle/06'; printf %s 'Z bedeutet UTC. Bei +02:00 sind zwei Stunden abzuziehen.\nBeispiel: 14:30:00+02:00 entspricht 12:30:00Z.\n' > '/home/azubi/faelle/06/uhren.txt'",
+    "setup": "set -eu\nmkdir -p /home/azubi/faelle/06\nmkdir -p '/home/azubi/faelle/06'; printf %s 'zeit\tpaket\tkonto\tereignis\n2026-04-18T00:20:00Z\tEXPORT-07\ttimo\tbereitgestellt\n' > '/home/azubi/faelle/06/ausgang.tsv'\nmkdir -p '/home/azubi/faelle/06'; printf %s 'zeit\tkennung\tkonto\tereignis\n2026-04-18T04:21:37+02:00\tRW-1051\tnadia\tloeschlauf_gestartet\n2026-04-18T04:31:44+02:00\tANMELDUNG\tmicha\tkonsole_login\n2026-04-20T10:47:52+02:00\tRW-2122\tnadia\twaechter_eingetragen\n' > '/home/azubi/faelle/06/journal.tsv'\nmkdir -p '/home/azubi/faelle/06'; printf %s '2026-04-18T02:20:00+02:00 Margit verlässt den Raum. Keine Aktion zu EXPORT-07.\n' > '/home/azubi/faelle/06/schicht.txt'\nmkdir -p '/home/azubi/faelle/06'; printf %s 'Z bedeutet UTC. Bei +02:00 sind zwei Stunden abzuziehen.\nBeispiel: 14:30:00+02:00 entspricht 12:30:00Z.\n' > '/home/azubi/faelle/06/uhren.txt'",
     "check": {
-      "zeit-originale": "{ file='/home/azubi/belege/zeit-originale.txt'; [ -f \"$file\" ] && [ ! -L \"$file\" ] && printf %s '2026-04-18T00:20:00Z\tEXPORT-07\ttimo\tbereitgestellt\n2026-04-18T04:21:37+02:00\tRW-1051\tnadia\tloeschlauf_gestartet\n2026-04-20T10:47:52+02:00\tRW-2122\tnadia\twaechter_eingetragen\n' | cmp -s - \"$file\"; }",
-      "zeitfolge": "{ file='/home/azubi/belege/zeitfolge.txt'; [ -f \"$file\" ] && [ ! -L \"$file\" ] && printf %s '2026-04-18T00:20:00Z\tEXPORT-07\ttimo\n2026-04-18T02:21:37Z\tRW-1051\tnadia\n2026-04-20T08:47:52Z\tRW-2122\tnadia\n' | cmp -s - \"$file\"; }"
+      "zeit-originale": "{ file='/home/azubi/belege/zeit-originale.txt'; [ -f \"$file\" ] && [ ! -L \"$file\" ] && printf %s '2026-04-18T00:20:00Z\tEXPORT-07\ttimo\tbereitgestellt\n2026-04-18T04:21:37+02:00\tRW-1051\tnadia\tloeschlauf_gestartet\n2026-04-18T04:31:44+02:00\tANMELDUNG\tmicha\tkonsole_login\n2026-04-20T10:47:52+02:00\tRW-2122\tnadia\twaechter_eingetragen\n' | cmp -s - \"$file\"; }",
+      "zeitfolge": "{ file='/home/azubi/belege/zeitfolge.txt'; [ -f \"$file\" ] && [ ! -L \"$file\" ] && printf %s '2026-04-18T00:20:00Z\tEXPORT-07\ttimo\n2026-04-18T02:21:37Z\tRW-1051\tnadia\n2026-04-18T02:31:44Z\tANMELDUNG\tmicha\n2026-04-20T08:47:52Z\tRW-2122\tnadia\n' | cmp -s - \"$file\"; }"
     },
     "responses": {
       "ausgang-konto": {
@@ -1198,9 +1274,9 @@
       "zeitfolge"
     ],
     "minimumEvidence": 2,
-    "resolution": "Timo stellte das Paket am 18. April bereit. Nadia startete danach das Löschskript. Ihr Eintrag zum Wächter stammt vom 20. April. Jetzt folgt die dokumentierte Übergabe.",
-    "wrongSuspect": "Prüfe, welches Konto der Ausgang und die Änderung an der Vorlage wirklich nennen.",
-    "insufficientEvidence": "Es fehlen anerkannte Belege aus der Aktenwand."
+    "resolution": "Die Zeitfolge steht. Timo stellte das Paket am 18. April um 00:20 Uhr UTC bereit. Um 02:21 Uhr startete Nadia das Löschskript. Erst um 02:31 Uhr meldete sich Micha an, mehr als zwei Stunden nach dem Export, als die Spur schon geschnitten war. Er konnte nichts mehr sehen. Nadias Wächter stammt vom 20. April.\n\nDu drehst den Bildschirm zu Micha. Er liest die vier Zeilen dreimal. „Ich hab es verschlafen“, sagt er. „Aber ich war es nicht.“ Am Funk knackt es. „Micha? Hier ist Alex. Bleib sitzen. Wir machen die Übergabe zusammen.“",
+    "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Wer sich nachts anmeldet oder den Raum verlässt, hat noch kein Paket bereitgestellt. Such das Konto, das die Ausgangszeile nennt.",
+    "insufficientEvidence": "Die Begründung trägt noch nicht. Du brauchst beide Belege: die Originalzeilen und deine Zeitfolge in UTC."
   },
   {
     "episode": {
@@ -1210,7 +1286,7 @@
       "caseTitle": "Staffelfinale",
       "organization": "Rechenwerk Ostwind GmbH",
       "account": "azubi",
-      "briefing": "Lege die freigegebenen Messwerte im lokalen Testausgang ab. Sichere den Vergleich und trenne bei der Übergabe belegte Aussagen von Vermutungen.",
+      "briefing": "05:30 Uhr. Draußen wird es hell. In einer halben Stunde beginnt die Frühschicht, und Margit will eine Akte, in der nur steht, was belegt ist. Timos Fernzugang ist gesperrt. Nadia ist vor zehn Minuten ins Haus gekommen und will mit Margit sprechen.\n\nZwei Dinge fehlen noch. Erstens muss der Betrieb weiterlaufen: Im Testausgang darf nur liegen, was Margit freigegeben hat. Zweitens die Übergabe selbst: vier Fragen, vier Antworten, jede mit einem Beleg aus dieser Nacht. Micha sitzt neben dir. Diesmal hilft er nicht. Diesmal schaut er zu, wie du es allein machst.",
       "tracks": [
         {
           "id": "pruefung",
@@ -1231,7 +1307,7 @@
           "fileName": "finale-pruefung.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Sichere die Kopfzeile der lokal bereitgestellten Datei."
+          "hint": "Beweise, dass im Testausgang wirklich nur die drei freigegebenen Spalten liegen. Sichere die Kopfzeile der bereitgestellten Datei als ~/belege/finale-pruefung.txt. Das hast du in Folge 4 schon einmal gemacht."
         },
         {
           "id": "finale-fallakte",
@@ -1240,7 +1316,7 @@
           "fileName": "finale-fallakte.txt",
           "requiredFragments": [],
           "forbiddenFragments": [],
-          "hint": "Kopiere die Zusammenfassung in die Belege und vergleiche sie mit den abgeschlossenen Fällen."
+          "hint": "In ~/faelle/07/vorlagen liegt die Zusammenfassung fallakte.txt. Lies sie mit cat und vergleiche sie mit dem, was du in dieser Nacht selbst belegt hast. Dann kopiere sie als ~/belege/finale-fallakte.txt in deine Akte."
         }
       ],
       "suspects": [
@@ -1248,21 +1324,21 @@
           "id": "timo",
           "name": "Timo Kessler",
           "role": "Systemadministrator",
-          "detail": "",
+          "detail": "Ist seit 05:10 Uhr nicht mehr erreichbar. Sein Fernzugang ist gesperrt.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "nadia",
           "name": "Nadia Brem",
           "role": "Datenbankverwaltung",
-          "detail": "",
+          "detail": "Sagt, sie wolle aussagen.",
           "systemImage": "person.crop.circle"
         },
         {
           "id": "margit",
           "name": "Margit Ostwind",
           "role": "Schichtleitung und Freigabe",
-          "detail": "",
+          "detail": "Wartet auf deine Akte.",
           "systemImage": "person.crop.circle"
         }
       ],
@@ -1272,9 +1348,11 @@
           "id": "finale-testlauf",
           "trackID": "pruefung",
           "title": "Freigegebene Datei bereitstellen",
-          "detail": "Kopiere ausschließlich die unveränderte Datei messwerte.tsv in betrieb/testausgang.",
+          "detail": "Lege die freigegebene Datei messwerte.tsv aus ~/faelle/07/freigabe unverändert in den Ordner ~/faelle/07/betrieb/testausgang. Nur diese eine Datei.",
           "command": null,
           "hints": [
+            "cp kopiert eine Datei: erst die Quelle, dann das Ziel.",
+            "Die Quelle ist ~/faelle/07/freigabe/messwerte.tsv, das Ziel der Ordner ~/faelle/07/betrieb/testausgang/.",
             "cp ~/faelle/07/freigabe/messwerte.tsv ~/faelle/07/betrieb/testausgang/"
           ]
         },
@@ -1282,9 +1360,11 @@
           "id": "finale-pruefung",
           "trackID": "pruefung",
           "title": "Geprüfte Spalten sichern",
-          "detail": "Sichere die Kopfzeile der lokal bereitgestellten Datei.",
+          "detail": "Beweise, dass im Testausgang wirklich nur die drei freigegebenen Spalten liegen. Sichere die Kopfzeile der bereitgestellten Datei als ~/belege/finale-pruefung.txt. Das hast du in Folge 4 schon einmal gemacht.",
           "command": null,
           "hints": [
+            "head -n 1 zeigt die erste Zeile einer Datei.",
+            "Die Datei ist ~/faelle/07/betrieb/testausgang/messwerte.tsv. Leite das Ergebnis mit > in den Beleg um.",
             "head -n 1 ~/faelle/07/betrieb/testausgang/messwerte.tsv > ~/belege/finale-pruefung.txt"
           ]
         },
@@ -1292,9 +1372,11 @@
           "id": "finale-fallakte",
           "trackID": "akten",
           "title": "Fallakte zur Übergabe sichern",
-          "detail": "Kopiere die Zusammenfassung in die Belege und vergleiche sie mit den abgeschlossenen Fällen.",
+          "detail": "In ~/faelle/07/vorlagen liegt die Zusammenfassung fallakte.txt. Lies sie mit cat und vergleiche sie mit dem, was du in dieser Nacht selbst belegt hast. Dann kopiere sie als ~/belege/finale-fallakte.txt in deine Akte.",
           "command": null,
           "hints": [
+            "cat ~/faelle/07/vorlagen/fallakte.txt zeigt die drei Zeilen der Zusammenfassung.",
+            "cp kopiert die Datei. Das Ziel ist ~/belege/finale-fallakte.txt.",
             "cp ~/faelle/07/vorlagen/fallakte.txt ~/belege/finale-fallakte.txt"
           ]
         },
@@ -1302,33 +1384,49 @@
           "id": "schluss-export",
           "trackID": "akten",
           "title": "Wer änderte die Vorlage und stellte das Paket bereit?",
-          "detail": "Verwende die Freigabe und den lokalen Ausgang.",
+          "detail": "Margits erste Frage. Du kennst die Antwort aus der Freigabe in Folge 4 und dem Ausgang in Folge 5.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Der Änderungsverlauf nannte ein Konto bei der Erweiterung der Vorlage, der Status im Ausgang dasselbe.",
+            "In der Fallakte steht es in den Zeilen zu RW-3074 und EXPORT-07.",
+            "Das Konto heißt timo."
+          ]
         },
         {
           "id": "schluss-loeschlauf",
           "trackID": "akten",
           "title": "Wer startete das Löschskript?",
-          "detail": "Verwende die bestätigte Zeitfolge.",
+          "detail": "Margits zweite Frage. Die Antwort steht in den fehlenden Logzeilen aus Folge 3 und in deiner Zeitfolge aus Folge 6.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Die Kennung des Löschskripts war RW-1051.",
+            "In der Fallakte steht es in der Zeile zu RW-1051.",
+            "Das Konto heißt nadia."
+          ]
         },
         {
           "id": "schluss-empfang",
           "trackID": "akten",
           "title": "Welchen Status hat ein externer Empfang?",
-          "detail": "Trenne bereitgestellt von empfangen.",
+          "detail": "Margits dritte Frage ist die unangenehmste: Sind die Daten draußen? Antworte nur mit dem, was belegt ist. Bereitgestellt heißt nicht empfangen.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Der Übergabebeleg in Folge 5 stand auf offen.",
+            "Es gibt keinen Beleg für einen Empfang und keinen dagegen.",
+            "Die Antwort lautet unbelegt."
+          ]
         },
         {
           "id": "schluss-testlauf",
           "trackID": "akten",
           "title": "Welche Daten sind für den Testlauf freigegeben?",
-          "detail": "Verwende die Freigabe und den lokalen Testausgang.",
+          "detail": "Margits letzte Frage: Was läuft ab heute? Antworte mit dem, was im Testausgang liegt.",
           "command": null,
-          "hints": []
+          "hints": [
+            "Im Testausgang liegt nur messwerte.tsv mit drei Spalten.",
+            "Es sind genau die Daten, die Margit freigegeben hat.",
+            "Die Antwort lautet freigegebene Messwerte."
+          ]
         }
       ],
       "playable": true
@@ -1343,9 +1441,11 @@
         "id": "finale-testlauf",
         "trackID": "pruefung",
         "title": "Freigegebene Datei bereitstellen",
-        "detail": "Kopiere ausschließlich die unveränderte Datei messwerte.tsv in betrieb/testausgang.",
+        "detail": "Lege die freigegebene Datei messwerte.tsv aus ~/faelle/07/freigabe unverändert in den Ordner ~/faelle/07/betrieb/testausgang. Nur diese eine Datei.",
         "command": null,
         "hints": [
+          "cp kopiert eine Datei: erst die Quelle, dann das Ziel.",
+          "Die Quelle ist ~/faelle/07/freigabe/messwerte.tsv, das Ziel der Ordner ~/faelle/07/betrieb/testausgang/.",
           "cp ~/faelle/07/freigabe/messwerte.tsv ~/faelle/07/betrieb/testausgang/"
         ]
       },
@@ -1353,9 +1453,11 @@
         "id": "finale-pruefung",
         "trackID": "pruefung",
         "title": "Geprüfte Spalten sichern",
-        "detail": "Sichere die Kopfzeile der lokal bereitgestellten Datei.",
+        "detail": "Beweise, dass im Testausgang wirklich nur die drei freigegebenen Spalten liegen. Sichere die Kopfzeile der bereitgestellten Datei als ~/belege/finale-pruefung.txt. Das hast du in Folge 4 schon einmal gemacht.",
         "command": null,
         "hints": [
+          "head -n 1 zeigt die erste Zeile einer Datei.",
+          "Die Datei ist ~/faelle/07/betrieb/testausgang/messwerte.tsv. Leite das Ergebnis mit > in den Beleg um.",
           "head -n 1 ~/faelle/07/betrieb/testausgang/messwerte.tsv > ~/belege/finale-pruefung.txt"
         ]
       },
@@ -1363,9 +1465,11 @@
         "id": "finale-fallakte",
         "trackID": "akten",
         "title": "Fallakte zur Übergabe sichern",
-        "detail": "Kopiere die Zusammenfassung in die Belege und vergleiche sie mit den abgeschlossenen Fällen.",
+        "detail": "In ~/faelle/07/vorlagen liegt die Zusammenfassung fallakte.txt. Lies sie mit cat und vergleiche sie mit dem, was du in dieser Nacht selbst belegt hast. Dann kopiere sie als ~/belege/finale-fallakte.txt in deine Akte.",
         "command": null,
         "hints": [
+          "cat ~/faelle/07/vorlagen/fallakte.txt zeigt die drei Zeilen der Zusammenfassung.",
+          "cp kopiert die Datei. Das Ziel ist ~/belege/finale-fallakte.txt.",
           "cp ~/faelle/07/vorlagen/fallakte.txt ~/belege/finale-fallakte.txt"
         ]
       },
@@ -1373,33 +1477,49 @@
         "id": "schluss-export",
         "trackID": "akten",
         "title": "Wer änderte die Vorlage und stellte das Paket bereit?",
-        "detail": "Verwende die Freigabe und den lokalen Ausgang.",
+        "detail": "Margits erste Frage. Du kennst die Antwort aus der Freigabe in Folge 4 und dem Ausgang in Folge 5.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Der Änderungsverlauf nannte ein Konto bei der Erweiterung der Vorlage, der Status im Ausgang dasselbe.",
+          "In der Fallakte steht es in den Zeilen zu RW-3074 und EXPORT-07.",
+          "Das Konto heißt timo."
+        ]
       },
       {
         "id": "schluss-loeschlauf",
         "trackID": "akten",
         "title": "Wer startete das Löschskript?",
-        "detail": "Verwende die bestätigte Zeitfolge.",
+        "detail": "Margits zweite Frage. Die Antwort steht in den fehlenden Logzeilen aus Folge 3 und in deiner Zeitfolge aus Folge 6.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Die Kennung des Löschskripts war RW-1051.",
+          "In der Fallakte steht es in der Zeile zu RW-1051.",
+          "Das Konto heißt nadia."
+        ]
       },
       {
         "id": "schluss-empfang",
         "trackID": "akten",
         "title": "Welchen Status hat ein externer Empfang?",
-        "detail": "Trenne bereitgestellt von empfangen.",
+        "detail": "Margits dritte Frage ist die unangenehmste: Sind die Daten draußen? Antworte nur mit dem, was belegt ist. Bereitgestellt heißt nicht empfangen.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Der Übergabebeleg in Folge 5 stand auf offen.",
+          "Es gibt keinen Beleg für einen Empfang und keinen dagegen.",
+          "Die Antwort lautet unbelegt."
+        ]
       },
       {
         "id": "schluss-testlauf",
         "trackID": "akten",
         "title": "Welche Daten sind für den Testlauf freigegeben?",
-        "detail": "Verwende die Freigabe und den lokalen Testausgang.",
+        "detail": "Margits letzte Frage: Was läuft ab heute? Antworte mit dem, was im Testausgang liegt.",
         "command": null,
-        "hints": []
+        "hints": [
+          "Im Testausgang liegt nur messwerte.tsv mit drei Spalten.",
+          "Es sind genau die Daten, die Margit freigegeben hat.",
+          "Die Antwort lautet freigegebene Messwerte."
+        ]
       }
     ],
     "setup": "set -eu\nmkdir -p /home/azubi/faelle/07\nmkdir -p '/home/azubi/faelle/07/freigabe'; printf %s 'sensor_id\ntemperatur_c\nzeit_utc\n' > '/home/azubi/faelle/07/freigabe/spalten.txt'\nmkdir -p '/home/azubi/faelle/07/freigabe'; printf %s 'sensor_id\ttemperatur_c\tzeit_utc\nOST-14\t22.4\t2026-04-18T00:00:00Z\n' > '/home/azubi/faelle/07/freigabe/messwerte.tsv'\nmkdir -p '/home/azubi/faelle/07/vorlagen'; printf %s '# Übergabe\n- Exportverantwortung\n- Start des Löschskripts\n- Externer Empfang\n- Freigabestatus\n' > '/home/azubi/faelle/07/vorlagen/uebergabe.md'\nmkdir -p '/home/azubi/faelle/07/vorlagen'; printf %s 'RW-3074: Timo erweiterte die Vorlage. Margit gab nur Messwerte frei.\nEXPORT-07: Timo stellte das Paket lokal bereit. Empfang offen.\nRW-1051: Nadia startete das Löschskript.\n' > '/home/azubi/faelle/07/vorlagen/fallakte.txt'\nmkdir -p /home/azubi/faelle/07/betrieb/testausgang; chown 1000:1000 /home/azubi/faelle/07/betrieb/testausgang",
@@ -1439,8 +1559,8 @@
       "finale-fallakte"
     ],
     "minimumEvidence": 2,
-    "resolution": "Wir haben geklärt, wer den Export bereitstellte und wer die Spur löschte. Einen externen Empfang können wir nicht belegen. Margit übernimmt die dokumentierte Übergabe. Im Testausgang liegen ausschließlich die freigegebenen Messwerte.",
-    "wrongSuspect": "Prüfe, welches Konto der Ausgang und die Änderung an der Vorlage wirklich nennen.",
-    "insufficientEvidence": "Es fehlen anerkannte Belege aus der Aktenwand."
+    "resolution": "Margit liest die Akte von vorn bis hinten. Timo hat die Vorlage erweitert und das Paket bereitgestellt. Nadia hat die Spur gelöscht. Sie sagt es Margit selbst: Timo hatte die Regel auf ihren Namen eingespielt, und sie hatte Angst, dass ihr niemand glaubt. Ob die Daten das Haus verlassen haben, kann niemand belegen. Das steht jetzt so in der Akte, als offene Frage. Im Testausgang liegen ausschließlich die freigegebenen Messwerte.\n\nMargit klappt die Mappe zu. „Wer hat das zusammengetragen?“ Micha zeigt auf dich. Dann schläft er ein, zum ersten Mal in dieser Nacht mit gutem Grund. Du legst ihm seine Jacke über. Am Funk knackt es. „Gute Arbeit“, sagt Alex. „Euch beiden.“",
+    "wrongSuspect": "Diese Person passt nicht zu deinen Belegen. Gefragt ist, wer die Vorlage änderte und das Paket bereitstellte, nicht wer die Spur löschte.",
+    "insufficientEvidence": "Die Begründung trägt noch nicht. Du brauchst beide Belege: die geprüften Spalten und die Fallakte."
   }
 ]

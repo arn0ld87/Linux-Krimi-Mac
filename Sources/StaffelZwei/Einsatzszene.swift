@@ -1,4 +1,3 @@
-import AppKit
 import AVFoundation
 import SwiftUI
 import StaffelCore
@@ -19,7 +18,7 @@ struct Einsatzszene: View {
     @State private var level: CGFloat = 0
     @State private var audioUnavailable = false
     @State private var showingArtwork = false
-    @State private var showingRoom = false
+    @Environment(AppModel.self) private var model: AppModel?
     @State private var showingPhoto = false
     @State private var finaleScene: FinaleScene?
     @State private var michaMotion: AVPlayer?
@@ -50,19 +49,19 @@ struct Einsatzszene: View {
                     sceneControls
                 }
                 VStack(alignment: .leading, spacing: Space.sm) {
-                    HStack(spacing: Space.sm) { voiceControls }
-                    HStack(spacing: Space.sm) { sceneControls }
+                    AdaptiveRow { voiceControls }
+                    AdaptiveRow { sceneControls }
                 }
             }
             if episodeID > 0 {
-                HStack(spacing: Space.sm) {
+                AdaptiveRow {
                     Button {
                         stop()
-                        showingRoom = true
+                        model?.showingZentrale = true
                     } label: {
-                        Label("3D-Serverraum", systemImage: "cube")
+                        Label("Zur Zentrale", systemImage: "cube")
                     }
-                    if BrowserMission.supportsDesktop(episodeID) {
+                    if Platform.supportsDesktop(episodeID) {
                         Button(action: openDesktop) {
                             Label("Linux-Bildschirm", systemImage: "display")
                         }
@@ -91,7 +90,7 @@ struct Einsatzszene: View {
             if let line {
                 HStack(alignment: .top, spacing: Space.md) {
                     if let portrait = artwork.portrait(for: line, speaking: player != nil) {
-                        Image(nsImage: portrait)
+                        Image(platformImage: portrait)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 64, height: 64)
@@ -119,9 +118,6 @@ struct Einsatzszene: View {
             stop()
             michaMotion?.pause()
             michaMotion = nil
-        }
-        .sheet(isPresented: $showingRoom) {
-            OstwindRoomView(episodeID: episodeID, solved: solved)
         }
         .sheet(isPresented: $showingPhoto) {
             MaintenancePhotoView()
@@ -172,7 +168,7 @@ struct Einsatzszene: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                         .accessibilityHidden(true)
                 } else if let image = asleep ? artwork.michaSleeping : artwork.michaAwake {
-                    Image(nsImage: image)
+                    Image(platformImage: image)
                         .resizable()
                         .scaledToFill()
                         .frame(width: 52, height: 52)
@@ -262,7 +258,7 @@ struct Einsatzszene: View {
             ZStack(alignment: .bottomLeading) {
                 Color(red: 0.06, green: 0.10, blue: 0.12)
                 if let room = artwork.room {
-                    Image(nsImage: room)
+                    Image(platformImage: room)
                         .resizable()
                         .scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
@@ -282,7 +278,7 @@ struct Einsatzszene: View {
                     .blur(radius: 9)
                     .position(x: alexX, y: floorY - 8) // grid: ok Figurenschatten
                 if let character = artwork.figure {
-                    Image(nsImage: character)
+                    Image(platformImage: character)
                         .resizable()
                         .scaledToFit()
                         .frame(height: figureHeight)
@@ -299,7 +295,7 @@ struct Einsatzszene: View {
                         .frame(width: chairHeight * 0.93, height: chairHeight * 0.11)
                         .blur(radius: 8)
                         .position(x: michaX, y: floorY - 3) // grid: ok Stuhlschatten
-                    Image(nsImage: micha)
+                    Image(platformImage: micha)
                         .resizable()
                         .scaledToFit()
                         .frame(width: geometry.size.width * 0.27, height: chairHeight)
@@ -321,6 +317,8 @@ struct Einsatzszene: View {
                 }
                 .foregroundStyle(.white)
                 .padding(Space.lg)
+                // The scene has a fixed height; larger text would cover the figures.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .accessibilityElement(children: .combine)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -343,17 +341,23 @@ struct Einsatzszene: View {
     }
 
     private var gallery: some View {
-        HStack(alignment: .top, spacing: Space.md) {
-            galleryImage(artwork.poster, title: "Terminal-Missionen")
-            galleryImage(artwork.commands, title: "Linux-Befehle")
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: Space.md) { galleryImages }
+            VStack(alignment: .leading, spacing: Space.md) { galleryImages }
         }
         .padding(Space.lg)
     }
 
-    private func galleryImage(_ image: NSImage?, title: String) -> some View {
+    @ViewBuilder
+    private var galleryImages: some View {
+        galleryImage(artwork.poster, title: "Terminal-Missionen")
+        galleryImage(artwork.commands, title: "Linux-Befehle")
+    }
+
+    private func galleryImage(_ image: PlatformImage?, title: String) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             if let image {
-                Image(nsImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 220, height: 180)
@@ -434,7 +438,7 @@ struct Einsatzbilder {
     let michaSleeping = load("micha-sleep", "jpg")
     let michaInChair = load("micha-buerostuhl", "png")
 
-    fileprivate func portrait(for cue: Funktext, speaking: Bool) -> NSImage? {
+    fileprivate func portrait(for cue: Funktext, speaking: Bool) -> PlatformImage? {
         if cue.speaker == "Micha" { return michaAwake }
         return speaking && !cue.id.hasSuffix("-briefing") ? thoughtful : neutral
     }
@@ -443,8 +447,8 @@ struct Einsatzbilder {
         Bundle.main.url(forResource: name, withExtension: fileExtension, subdirectory: "Einsatzszene")
     }
 
-    static func load(_ name: String, _ fileExtension: String) -> NSImage? {
-        url(name, fileExtension).flatMap(NSImage.init(contentsOf:))
+    static func load(_ name: String, _ fileExtension: String) -> PlatformImage? {
+        url(name, fileExtension).flatMap(Platform.image(contentsOf:))
     }
 }
 
@@ -459,13 +463,13 @@ struct MaintenancePhotoView: View {
                 Button("Schließen") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             if let photo = Einsatzbilder.load("wiederganger-zettel", "png") {
-                Image(nsImage: photo)
+                Image(platformImage: photo)
                     .resizable()
                     .scaledToFit()
                     .accessibilityLabel("Wartungszettel für den Wächter des Lagerabgleichs. Die Änderung ist R W, Bindestrich, zwei eins zwei zwei.")
             }
         }
         .padding(Space.xl)
-        .frame(width: 720)
+        .sheetFrame(width: 720)
     }
 }

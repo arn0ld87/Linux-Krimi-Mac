@@ -1,4 +1,3 @@
-import AppKit
 import AVKit
 import SwiftUI
 
@@ -49,9 +48,9 @@ enum FinaleScene: String, Identifiable {
         Bundle.main.url(forResource: name, withExtension: "mp4", subdirectory: "Einsatzszene/finale")
     }
 
-    static func poster(for name: String) -> NSImage? {
+    static func poster(for name: String) -> PlatformImage? {
         if let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "Einsatzszene/finale"),
-           let picture = NSImage(contentsOf: url) {
+           let picture = Platform.image(contentsOf: url) {
             return picture
         }
         switch name {
@@ -85,13 +84,13 @@ struct FinaleSceneView: View {
             }
             if let player, showVideo {
                 TrailerPlayer(player: player)
-                    .frame(width: 768, height: 432)
+                    .videoFrame()
                     .accessibilityLabel(scene.title)
             } else if let picture = FinaleScene.poster(for: scene.parts[index].video) {
-                Image(nsImage: picture)
+                Image(platformImage: picture)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 768, height: 432)
+                    .videoFrame()
                     .accessibilityHidden(true)
             }
             Text(scene.parts[index].caption)

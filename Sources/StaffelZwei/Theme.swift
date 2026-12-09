@@ -128,24 +128,31 @@ public struct ProgressSummaryView: View {
         .foregroundStyle(.secondary)
     }
 
+    /// The phone wraps long lines at large text sizes; the Mac sidebar keeps one line each.
+    #if os(iOS)
+    private static let lineLimit: Int? = nil
+    #else
+    private static let lineLimit: Int? = 1
+    #endif
+
     @ViewBuilder
     private var labels: some View {
         Label("\(completedTracks) von \(trackCount) Spuren", systemImage: "point.topleft.down.curvedto.point.bottomright.up")
             .help("Fortschritt in den Spuren")
-            .lineLimit(1)
+            .lineLimit(Self.lineLimit)
         Label("\(validatedCount) von \(evidenceCount) Belegen anerkannt", systemImage: "doc.text")
             .help("Anerkannte Belege")
-            .lineLimit(1)
+            .lineLimit(Self.lineLimit)
         Label(caseID == 0
               ? (repaired ? "Kasse wiederhergestellt" : "Kasse nicht wiederhergestellt")
               : (repaired ? "Eingriff abgeschlossen" : "Eingriff offen"),
               systemImage: repaired ? "checkmark.circle" : "circle.dashed")
             .help(caseID == 0 ? "Zustand der Kaffeekasse" : "Prüfung des Eingriffs")
-            .lineLimit(1)
+            .lineLimit(Self.lineLimit)
         if solved {
             Label(caseID == 0 ? "Probelauf bestanden" : "Fall gelöst", systemImage: "flag.checkered")
                 .foregroundStyle(Palette.evidenceGreen)
-                .lineLimit(1)
+                .lineLimit(Self.lineLimit)
         }
     }
 }

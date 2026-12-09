@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import IOKit.pwr_mgt
 import SwiftUI
@@ -11,7 +12,7 @@ import StaffelCore
 /// Zustand, den die App selbst erzeugt hat.
 ///
 ///   APP_STORE=/tmp/m1-selftest.store APP_SELFTEST_SHOTS=/tmp/m1-selftest-shots \
-///     dist/StaffelZwei.app/Contents/MacOS/StaffelZwei --selftest
+///     dist/NACHTDIFF.app/Contents/MacOS/StaffelZwei --selftest
 @MainActor
 enum SelfTest {
     static var campaignRequested: Bool { Swift.CommandLine.arguments.contains("--campaign-selftest") }
@@ -220,7 +221,7 @@ enum SelfTest {
         try? await Task.sleep(for: .milliseconds(250))
         check("both evidences are selected", model.selectedEvidenceIDs.count == 2,
               "\(model.selectedEvidenceIDs.count) selected")
-        pressChoice("Timo Kessler", probe: "suspect-timo", in: window)
+        pressChoice("Rike Falck", probe: "suspect-timo", in: window)
         try? await Task.sleep(for: .milliseconds(250))
         pressButton("Prüfen", in: window)
         try? await Task.sleep(for: .milliseconds(400))
@@ -292,7 +293,7 @@ enum SelfTest {
             ]),
             (6, [
                 "tail -n +2 ~/faelle/06/ausgang.tsv > ~/belege/zeit-originale.txt; tail -n +2 ~/faelle/06/journal.tsv >> ~/belege/zeit-originale.txt",
-                "printf '%s\\t%s\\t%s\\n' 2026-04-18T00:20:00Z EXPORT-07 timo 2026-04-18T02:21:37Z RW-1051 nadia 2026-04-20T08:47:52Z RW-2122 nadia > ~/belege/zeitfolge.txt",
+                "printf '%s\\t%s\\t%s\\n' 2026-04-18T00:20:00Z EXPORT-07 timo 2026-04-18T02:21:37Z RW-1051 nadia 2026-04-18T02:31:44Z ANMELDUNG micha 2026-04-20T08:47:52Z RW-2122 nadia > ~/belege/zeitfolge.txt",
             ], ["ausgang-konto": "timo"], []),
             (7, [
                 "cp ~/faelle/07/vorlagen/fallakte.txt ~/belege/finale-fallakte.txt",
@@ -566,3 +567,4 @@ enum SelfTest {
         try? data.write(to: URL(fileURLWithPath: path))
     }
 }
+#endif

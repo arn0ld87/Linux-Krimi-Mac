@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 import AppKit
 import StaffelCore
@@ -60,8 +61,9 @@ struct StaffelZweiApp: App {
     @State private var model = AppModel()
     @Environment(\.openSettings) private var openSettings
     var body: some Scene {
-        WindowGroup("StaffelZwei") {
+        WindowGroup("NACHTDIFF") {
             ContentView(model: model)
+                .modifier(GameShell(model: model))
                 .preferredColorScheme(model.appearance.colorScheme)
                 .overlay { if GridOverlay.enabled { GridOverlay() } }
                 .frame(minWidth: 1000, minHeight: 700)
@@ -77,6 +79,8 @@ struct StaffelZweiApp: App {
         .commands {
             CommandGroup(replacing: .newItem) { }
             CommandMenu("Fall") {
+                Button("Zentrale") { model.showingZentrale = true }
+                    .keyboardShortcut("0", modifiers: .command)
                 Button("Einsatzrahmen") { model.page = .briefing }
                     .keyboardShortcut("1", modifiers: .command)
                 Button("Terminal") { model.page = .terminal }
@@ -166,6 +170,7 @@ struct SettingsView: View {
 struct GeneralSettings: View {
     @Bindable var model: AppModel
     @Binding var showResetConfirmation: Bool
+    @AppStorage(GameSound.enabledKey) private var soundEnabled = true
     var body: some View {
         Form {
             Section("Darstellung") {
@@ -176,6 +181,8 @@ struct GeneralSettings: View {
                 }
                 .pickerStyle(.segmented)
                 .help("Hell, Dunkel oder die Systemeinstellung verwenden")
+                Toggle("Töne", isOn: $soundEnabled)
+                    .help("Kurze Töne bei Fortschritt und das Rauschen im Serverraum")
             }
             Section("Übungsterminal") {
                 Label("Befehle laufen als azubi in einer lokalen Alpine-Linux-VM.", systemImage: "info.circle")
@@ -216,3 +223,4 @@ struct GeneralSettings: View {
         .formStyle(.grouped)
     }
 }
+#endif

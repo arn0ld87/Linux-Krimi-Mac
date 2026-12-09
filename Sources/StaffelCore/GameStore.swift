@@ -50,9 +50,15 @@ public struct GameStore: Sendable {
                   !override.isEmpty {
             base = URL(fileURLWithPath: (override as NSString).expandingTildeInPath)
         } else {
+            #if os(macOS)
             base = FileManager.default
                 .homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Application Support/StaffelZwei", isDirectory: true)
+            #else
+            // An iOS app only has its own container.
+            base = URL.applicationSupportDirectory
+                .appendingPathComponent("StaffelZwei", isDirectory: true)
+            #endif
         }
         self.directory = base
         self.fileURL = base.appendingPathComponent("spielstand.json")

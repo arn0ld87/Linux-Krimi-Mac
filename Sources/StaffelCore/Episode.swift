@@ -58,13 +58,15 @@ public struct Suspect: Identifiable, Codable, Sendable, Equatable {
     public let role: String
     public let detail: String
     public let systemImage: String
+    public let portraitName: String?
 
-    public init(id: String, name: String, role: String, detail: String, systemImage: String) {
+    public init(id: String, name: String, role: String, detail: String, systemImage: String, portraitName: String? = nil) {
         self.id = id
         self.name = name
         self.role = role
         self.detail = detail
         self.systemImage = systemImage
+        self.portraitName = portraitName
     }
 }
 
@@ -177,12 +179,12 @@ public enum EpisodeCatalog {
     ]
 
     public static let suspects: [Suspect] = [
-        Suspect(id: "timo", name: "Timo Kessler", role: "Systemadministrator",
-                detail: "Trinkt den meisten Kaffee.", systemImage: "person.crop.circle"),
-        Suspect(id: "nadia", name: "Nadia Brem", role: "Datenbankverwaltung",
-                detail: "Führt die Kaffeekasse.", systemImage: "person.crop.circle"),
+        Suspect(id: "timo", name: "Rike Falck", role: "Leiterin der Spätschicht",
+                detail: "Hat den Abendabschluss um 22:05 Uhr abgezeichnet.", systemImage: "person.crop.circle", portraitName: "rike"),
+        Suspect(id: "nadia", name: "Juri Kern", role: "Techniker im Frühdienst",
+                detail: "Hat den ersten Bon gezogen und den Nachdruck abgebrochen.", systemImage: "person.crop.circle", portraitName: "juri"),
         Suspect(id: "kaffee", name: "Kaffeeautomat", role: "Dienstkonto kaffee",
-                detail: "Gleicht nachts die Kasse ab.", systemImage: "cup.and.saucer"),
+                detail: "Sein Dienstkonto darf Buchungen für den Tagesabschluss schreiben.", systemImage: "cup.and.saucer"),
     ]
 
     public static let evidenceSpecs: [EvidenceSpec] = [
@@ -208,44 +210,46 @@ public enum EpisodeCatalog {
 
     public static let episode0Steps: [EpisodeStep] = [
         EpisodeStep(id: "meta-lesen", trackID: "akte",
-                    title: "Besitzer, Rechte und Datum ablesen",
-                    detail: "In /srv/rechenwerk/uebung/ liegen die Kaffeekasse-Liste kaffeekasse.csv und ihre Sicherung kaffeekasse.bak vom Abend davor.",
+                    title: "Schau dich um",
+                    detail: "Micha rollt mit dem Stuhl heran. „Ein Terminal ist nur ein Gespräch. Du tippst eine Zeile, drückst Enter, der Rechner antwortet. ls heißt list und zeigt, was in einem Ordner liegt. Mit -l dahinter bekommst du die lange Fassung: wer was darf, wem die Datei gehört und wann sie zuletzt geändert wurde.“ Tipp den Befehl ab und such in der Antwort die Uhrzeit 03:12. In /srv/rechenwerk/uebung/ liegen die Liste kaffeekasse.csv und ihre Sicherung kaffeekasse.bak vom Abend davor.",
                     command: "ls -l /srv/rechenwerk/uebung/"),
         EpisodeStep(id: "meta-sichern", trackID: "akte",
-                    title: "Metadaten in einem Beleg sichern",
-                    detail: "Ein Beleg ist die echte Ausgabe eines Befehls, in eine Textdatei in ~/belege/ umgeleitet. Abgetippter Text zählt nicht.",
+                    title: "Sichere, was du gesehen hast",
+                    detail: "„Was nur auf dem Bildschirm steht, ist morgen weg“, sagt Micha. „Das Zeichen > leitet die Antwort in eine Datei um, statt sie anzuzeigen. Die Tilde ~ ist dein eigener Ordner, ~/belege ist deine Akte.“ Der Befehl zeigt deshalb nichts an. Das ist richtig so. Ein Beleg ist immer die echte Ausgabe eines Befehls. Abgetippter Text zählt nicht.",
                     command: "ls -l /srv/rechenwerk/uebung/ > ~/belege/kasse-meta.txt"),
         EpisodeStep(id: "zeilen-sichern", trackID: "inhalt",
-                    title: "Geänderte Zeile und ihr Original sichern",
-                    detail: "In der Liste wurde nachts ein Betrag verändert. Sichere beide Fassungen der Zeile vom 15. April.",
+                    title: "Such die veränderte Buchung",
+                    detail: "„grep ist wie Strg+F für Dateien“, sagt Micha. „Erst das Suchwort, dann die Datei.“ Such in der Liste nach dem 15. April und leite die Zeile gleich in einen zweiten Beleg um. Willst du sie vorher sehen, lass das > und alles dahinter einfach weg.",
                     command: "grep 2026-04-15 /srv/rechenwerk/uebung/kaffeekasse.csv > ~/belege/kasse-zeilen.txt"),
         EpisodeStep(id: "zeilen-original", trackID: "inhalt",
-                    title: "Original aus der Sicherung anhängen",
-                    detail: "Das Original der Zeile steht in der BAK. Hänge es an denselben Beleg an.",
+                    title: "Häng das Original an",
+                    detail: "Das Original der Zeile steht in der Sicherung kaffeekasse.bak. Micha hebt den Finger. „Jetzt zwei Pfeile. Ein > überschreibt die Datei, >> hängt hinten an. Mit einem Pfeil wäre deine erste Zeile weg.“ Danach stehen beide Fassungen untereinander. Mit cat ~/belege/kasse-zeilen.txt kannst du nachsehen.",
                     command: "grep 2026-04-15 /srv/rechenwerk/uebung/kaffeekasse.bak >> ~/belege/kasse-zeilen.txt"),
         EpisodeStep(id: "reparatur", trackID: "inhalt",
-                    title: "Liste aus der Sicherung wiederherstellen",
-                    detail: "Erst sichern, dann reparieren. Wer vorher repariert, löscht den Beweis.",
+                    title: "Stell die Liste wieder her",
+                    detail: "Jetzt bekommt Rike ihren Willen. cp kopiert eine Datei: erst die Quelle, dann das Ziel. Die Sicherung überschreibt die veränderte Liste. Michas Regel für jede Nacht: erst sichern, dann reparieren. Wer vorher repariert, löscht den Beweis.",
                     command: "cp /srv/rechenwerk/uebung/kaffeekasse.bak /srv/rechenwerk/uebung/kaffeekasse.csv"),
         EpisodeStep(id: "vorwurf", trackID: "akte",
-                    title: "Vorwurf erheben",
-                    detail: "Wähle den Verdächtigen und belege ihn mit zwei anerkannten Belegen aus beiden Spuren.",
+                    title: "Sag, wer es war",
+                    detail: "Geh auf „Vorwurf“. In deinem ersten Beleg steht hinter den Rechten, welchem Konto die veränderte Liste gehört. Wähle es aus und belege es mit je einem anerkannten Beleg aus beiden Spuren. Micha: „Nicht raten. Lesen.“",
                     command: nil),
     ]
 
     public static let episode0 = Episode(
         id: 0,
         key: "probelauf",
-        title: "Probelauf",
-        caseTitle: "Die Kaffeekasse",
+        title: "Nachtschicht",
+        caseTitle: "Der Bon von 03:12 Uhr",
         organization: "Rechenwerk Ostwind GmbH",
         account: "azubi",
         briefing: """
-        Erster Einsatztag bei der Rechenwerk Ostwind GmbH. Bevor es ernst wird, ein Probelauf. Hier kann nichts kaputtgehen. Du bist das Testkonto azubi.
+        21:30 Uhr, deine erste Nachtschicht im Rechenwerk Ostwind. Micha, dein Ausbilder, hat dir gerade den Platz neben seinem Bürostuhl gezeigt. Da stehen Rike aus der Spätschicht und Juri aus dem Frühdienst schon in der Tür und streiten.
 
-        In /srv/rechenwerk/uebung/ liegen die Kaffeekasse-Liste kaffeekasse.csv und ihre Sicherung kaffeekasse.bak vom Abend davor. In der Liste wurde nachts ein Betrag verändert. Wer war es?
+        Juri legt dir einen zerknitterten Bon auf die Tastatur. Für Timos Kaffee vom 15. April stehen da fünfzig Cent. Rike zieht den unterschriebenen Abendabschluss aus ihrer Jacke. Gleicher Tag, gleiche Buchung, zwei Euro fünfzig. Um 03:12 Uhr hat jemand die Liste neu geschrieben.
 
-        Die Regel für jeden Fall: erst Belege sichern, dann reparieren. Wer vorher repariert, löscht den Beweis.
+        Rike will die Sicherung sofort zurückspielen. Micha hält die Hand über die Tastatur. „Stopp. Das ist die beste Übung, die du kriegen kannst. Bei uns gilt eine Regel: erst sichern, dann reparieren.“ Noch liegen beide Fassungen in /srv/rechenwerk/uebung/.
+
+        Du musst noch keinen Befehl kennen. Micha erklärt jeden Schritt, und unter jedem Schritt steht der Befehl zum Abtippen. Sichere die Dateidaten und beide Buchungszeilen, stell dann die Liste wieder her und sag, welches Konto sie verändert hat.
         """,
         tracks: tracks,
         evidenceSpecs: evidenceSpecs,
